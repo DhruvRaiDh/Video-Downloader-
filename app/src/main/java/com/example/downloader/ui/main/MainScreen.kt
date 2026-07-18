@@ -138,6 +138,7 @@ fun DownloaderTab(
   var selectedFormat by remember { mutableStateOf<FormatOption?>(null) }
   var isPlaylist by remember { mutableStateOf(false) }
   val selectedPlaylistItems = remember { androidx.compose.runtime.mutableStateListOf<String>() }
+  var playlistLimit by remember { mutableStateOf(10) }
 
   val state by viewModel.state.collectAsState()
   val activeJobs by DownloadManager.jobs.collectAsState()
@@ -226,6 +227,7 @@ fun DownloaderTab(
               onClick = {
                 selectedFormat = null
                 selectedPlaylistItems.clear()
+                playlistLimit = 10
                 viewModel.fetchInfo(urlText, isPlaylist)
               },
               modifier = Modifier.fillMaxWidth().height(48.dp),
@@ -359,6 +361,7 @@ fun DownloaderTab(
     // ── Playlist Selection (Step 2 - Alternative) ──
     if (state is DownloadState.PlaylistReady) {
       val items = (state as DownloadState.PlaylistReady).items
+      val visibleItems = items.take(playlistLimit)
       
       item {
         Card(
@@ -383,10 +386,48 @@ fun DownloaderTab(
 
             Spacer(modifier = Modifier.height(8.dp))
             
-            // LazyRow or Column for playlist items. We are in a LazyColumn, so we can't easily nest a LazyColumn that scrolls independently without fixed height, but we can just use items() if we do it at the top level. Since we are inside a Card inside an `item`, we must use a fixed height or standard Column. Let's use a Column with limited items or fixed height box.
-            Box(modifier = Modifier.height(300.dp).fillMaxWidth()) {
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
-                    items(items) { playlistItem ->
+            // Download Buttons Moved to Top
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                  onClick = {
+                    val selectedList = items.filter { selectedPlaylistItems.contains(it.id) }
+                    if (selectedList.isNotEmpty()) {
+                        viewModel.downloadMultiple(selectedList, isAudio = false)
+                    }
+                  },
+                  modifier = Modifier.weight(1f).height(48.dp),
+                  shape = RoundedCornerShape(12.dp),
+                  enabled = selectedPlaylistItems.isNotEmpty(),
+                  colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = Color.White)
+                ) {
+                  Icon(Icons.Default.Download, null, modifier = Modifier.size(16.dp))
+                  Spacer(modifier = Modifier.width(4.dp))
+                  Text("Video (${selectedPlaylistItems.size})", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                }
+                
+                Button(
+                  onClick = {
+                    val selectedList = items.filter { selectedPlaylistItems.contains(it.id) }
+                    if (selectedList.isNotEmpty()) {
+                        viewModel.downloadMultiple(selectedList, isAudio = true)
+                    }
+                  },
+                  modifier = Modifier.weight(1f).height(48.dp),
+                  shape = RoundedCornerShape(12.dp),
+                  enabled = selectedPlaylistItems.isNotEmpty(),
+                  colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer, contentColor = Color.White)
+                ) {
+                  Icon(Icons.Default.AudioFile, null, modifier = Modifier.size(16.dp))
+                  Spacer(modifier = Modifier.width(4.dp))
+                  Text("Audio (${selectedPlaylistItems.size})", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+            
+            Box(modifier = Modifier.heightIn(max = 400.dp).fillMaxWidth()) {
+                LazyColumn(modifier = Modifier.fillMaxWidth()) {
+                    items(visibleItems) { playlistItem ->
                         val isSelected = selectedPlaylistItems.contains(playlistItem.id)
                         Row(
                             modifier = Modifier.fillMaxWidth().clickable {
@@ -406,44 +447,17 @@ fun DownloaderTab(
                             Text(playlistItem.title, fontSize = 13.sp, color = DarkOnSurface, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                         }
                     }
-                }
-            }
-            
-            Spacer(modifier = Modifier.height(16.dp))
-            
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                  onClick = {
-                    val selectedItems = items.filter { selectedPlaylistItems.contains(it.id) }
-                    if (selectedItems.isNotEmpty()) {
-                        viewModel.downloadMultiple(selectedItems, isAudio = false)
+                    
+                    if (playlistLimit < items.size) {
+                        item {
+                            TextButton(
+                                onClick = { playlistLimit += 10 },
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+                            ) {
+                                Text("Load More", fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
+                            }
+                        }
                     }
-                  },
-                  modifier = Modifier.weight(1f).height(48.dp),
-                  shape = RoundedCornerShape(12.dp),
-                  enabled = selectedPlaylistItems.isNotEmpty(),
-                  colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = Color.White)
-                ) {
-                  Icon(Icons.Default.Download, null, modifier = Modifier.size(16.dp))
-                  Spacer(modifier = Modifier.width(4.dp))
-                  Text("Video (${selectedPlaylistItems.size})", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                }
-                
-                Button(
-                  onClick = {
-                    val selectedItems = items.filter { selectedPlaylistItems.contains(it.id) }
-                    if (selectedItems.isNotEmpty()) {
-                        viewModel.downloadMultiple(selectedItems, isAudio = true)
-                    }
-                  },
-                  modifier = Modifier.weight(1f).height(48.dp),
-                  shape = RoundedCornerShape(12.dp),
-                  enabled = selectedPlaylistItems.isNotEmpty(),
-                  colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer, contentColor = Color.White)
-                ) {
-                  Icon(Icons.Default.AudioFile, null, modifier = Modifier.size(16.dp))
-                  Spacer(modifier = Modifier.width(4.dp))
-                  Text("Audio (${selectedPlaylistItems.size})", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
           }
@@ -543,7 +557,7 @@ fun DownloaderTab(
     item {
       Spacer(modifier = Modifier.height(24.dp))
       Text("Supports YouTube, Instagram, Twitter & 1000+ sites", fontSize = 11.sp, color = DarkOutline)
-      Spacer(modifier = Modifier.height(16.dp))
+      Spacer(modifier = Modifier.height(120.dp)) // Extra padding so it's not hidden by bottom nav
     }
   }
 }

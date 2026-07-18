@@ -94,6 +94,10 @@ class DownloadService : Service() {
                 request.addOption("-f", "bestaudio/best")
                 request.addOption("-x")
                 request.addOption("--audio-format", "mp3")
+            } else if (job.isPlaylist) {
+                // If it's a playlist but not audio, we don't have individual format IDs from --flat-playlist
+                // So we just tell yt-dlp to grab the best video and audio automatically
+                request.addOption("-f", "bestvideo+bestaudio/best")
             } else {
                 request.addOption("-f", job.formatId)
             }
