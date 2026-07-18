@@ -1,0 +1,124 @@
+package com.example.downloader.ui.main
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.downloader.data.AppSettings
+import com.example.downloader.theme.*
+
+@Composable
+fun AppLockScreen(onUnlockSuccess: () -> Unit) {
+    val context = LocalContext.current
+    val appSettings = remember { AppSettings(context) }
+    val correctPassword by appSettings.appLockPasswordFlow.collectAsState(initial = null)
+
+    var passwordInput by remember { mutableStateOf("") }
+    var errorMsg by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(DarkBackground)
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        // Lock Icon
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(80.dp)
+                .clip(CircleShape)
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+                            Color.Transparent
+                        )
+                    )
+                )
+        ) {
+            Icon(
+                Icons.Default.Lock,
+                contentDescription = null,
+                modifier = Modifier.size(44.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+        Text("App Locked", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = DarkOnSurface)
+        Text("Enter password to continue", fontSize = 14.sp, color = DarkOnSurfaceVariant, modifier = Modifier.padding(top = 8.dp, bottom = 32.dp))
+
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(1.dp, GlassBorder, RoundedCornerShape(16.dp)),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                OutlinedTextField(
+                    value = passwordInput,
+                    onValueChange = { 
+                        passwordInput = it
+                        errorMsg = ""
+                    },
+                    label = { Text("Password", color = DarkOnSurfaceVariant) },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = DarkOnSurface,
+                        unfocusedTextColor = DarkOnSurface,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = DarkOutlineVariant,
+                        cursorColor = MaterialTheme.colorScheme.primary
+                    )
+                )
+                
+                if (errorMsg.isNotEmpty()) {
+                    Text(errorMsg, color = DarkError, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+                }
+                
+                Spacer(modifier = Modifier.height(24.dp))
+                
+                Button(
+                    onClick = {
+                        if (passwordInput == correctPassword) {
+                            onUnlockSuccess()
+                        } else {
+                            errorMsg = "Incorrect password"
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text("Unlock", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+    }
+}

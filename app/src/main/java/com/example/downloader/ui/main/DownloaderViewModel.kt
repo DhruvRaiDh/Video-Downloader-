@@ -1,0 +1,185 @@
+package com.example.downloader.ui.main
+
+import android.app.Application
+import android.os.Environment
+import android.util.Log
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.yausername.youtubedl_android.YoutubeDL
+import com.yausername.youtubedl_android.YoutubeDLRequest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import java.io.File
+import com.example.downloader.data.DownloadManager
+
+data class VideoInfoData(
+    val title: String,
+    val thumbnail: String?,
+    val duration: String?,
+    val formats: List<FormatOption>
+)
+
+data class FormatOption(
+    val formatId: String,
+    val label: String,   // e.g. "1080p", "720p", "best"
+    val ext: String,
+    val filesize: String?
+)
+
+sealed class DownloadState {
+    object Idle : DownloadState()
+    object FetchingInfo : DownloadState()
+    data class InfoReady(val info: VideoInfoData) : DownloadState()
+    object Downloading : DownloadState()
+    object Success : DownloadState()
+    data class Error(val message: String) : DownloadState()
+}
+
+class DownloaderViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val _state = MutableStateFlow<DownloadState>(DownloadState.Idle)
+    val state: StateFlow<DownloadState> = _state
+
+    private val _progress = MutableStateFlow(0f)
+    val progress: StateFlow<Float> = _progress
+
+    private val _statusMessage = MutableStateFlow("")
+    val statusMessage: StateFlow<String> = _statusMessage
+
+    private var currentUrl: String = ""
+
+    // Step 1: Fetch video info
+    fun fetchInfo(url: String) {
+        val trimmed = url.trim()
+        if (trimmed.isBlank()) {
+            _state.value = DownloadState.Error("URL cannot be empty")
+            return
+        }
+        if (!trimmed.startsWith("http://") && !trimmed.startsWith("https://")) {
+            _state.value = DownloadState.Error("Invalid URL. Must start with http:// or https://")
+            return
+        }
+        if (!trimmed.contains(".")) {
+            _state.value = DownloadState.Error("That doesn't look like a valid URL")
+            return
+        }
+
+        currentUrl = trimmed
+        _state.value = DownloadState.FetchingInfo
+        _statusMessage.value = "Fetching video info..."
+
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val request = YoutubeDLRequest(trimmed)
+                request.addOption("--dump-json")
+                request.addOption("--no-download")
+                
+                val response = YoutubeDL.getInstance().execute(request, null, null)
+                val output = response.out
+
+                // Parse JSON manually for the fields we need
+                val title = extractJsonString(output, "title") ?: "Unknown Title"
+                val thumbnail = extractJsonString(output, "thumbnail")
+                val durationSec = extractJsonNumber(output, "duration")
+                val durationStr = if (durationSec != null) {
+                    val mins = (durationSec / 60).toInt()
+                    val secs = (durationSec % 60).toInt()
+                    "${mins}m ${secs}s"
+                } else null
+
+                // Parse formats
+                val formats = mutableListOf<FormatOption>()
+                
+                // Always offer "Best" as default
+                formats.add(FormatOption("best", "Best Quality", "mp4", null))
+                
+                // Try to extract specific resolutions from the JSON
+                val heightPattern = Regex("\"height\":\\s*(\\d+)")
+                val heights = heightPattern.findAll(output).map { it.groupValues[1].toInt() }.toSet().sortedDescending()
+                
+                for (h in heights) {
+                    if (h >= 360) {
+                        val label = "${h}p"
+                        formats.add(FormatOption("bestvideo[height<=$h]+bestaudio/best[height<=$h]", label, "mp4", null))
+                    }
+                }
+                
+                // Audio only option
+                formats.add(FormatOption("bestaudio", "Audio Only (MP3)", "mp3", null))
+
+                _state.value = DownloadState.InfoReady(
+                    VideoInfoData(
+                        title = title,
+                        thumbnail = thumbnail,
+                        duration = durationStr,
+                        formats = formats.distinctBy { it.label }
+                    )
+                )
+            } catch (e: Exception) {
+                Log.e("DownloaderVM", "Failed to fetch info", e)
+                val msg = when {
+                    e.message?.contains("not initialized") == true ||
+                    e.message?.contains("getInstance") == true ->
+                        "yt-dlp is still initializing. Please wait a moment and try again."
+                    e.message?.contains("Unable to extract") == true ->
+                        "Could not extract video info. URL may not be supported."
+                    e.message?.contains("HTTP Error 403") == true ->
+                        "Access denied. This video may be private or geo-blocked."
+                    else -> e.message ?: "Failed to fetch video info"
+                }
+                _state.value = DownloadState.Error(msg)
+            }
+        }
+    }
+
+    // Step 2: Queue download
+    fun download(formatId: String, isAudio: Boolean, isPlaylist: Boolean) {
+        if (currentUrl.isBlank()) {
+            _state.value = DownloadState.Error("No URL set")
+            return
+        }
+
+        try {
+            val jobId = DownloadManager.addJob(
+                url = currentUrl,
+                title = (_state.value as? DownloadState.InfoReady)?.info?.title ?: "Unknown Video",
+                formatId = formatId,
+                isAudio = isAudio,
+                isPlaylist = isPlaylist
+            )
+            
+            val intent = android.content.Intent(getApplication(), com.example.downloader.service.DownloadService::class.java).apply {
+                action = com.example.downloader.service.DownloadService.ACTION_START_DOWNLOAD
+                putExtra(com.example.downloader.service.DownloadService.EXTRA_JOB_ID, jobId)
+            }
+            androidx.core.content.ContextCompat.startForegroundService(getApplication(), intent)
+            
+            // Reset state so user can add another URL
+            reset()
+            _statusMessage.value = "Download Queued!"
+        } catch (e: Exception) {
+            Log.e("DownloaderVM", "Failed to queue download", e)
+            _state.value = DownloadState.Error(e.message ?: "Failed to queue download")
+        }
+    }
+
+    fun reset() {
+        _state.value = DownloadState.Idle
+        _progress.value = 0f
+        _statusMessage.value = ""
+        currentUrl = ""
+    }
+
+    // Simple JSON string extractor (no library needed)
+    private fun extractJsonString(json: String, key: String): String? {
+        val pattern = Regex("\"$key\":\\s*\"([^\"]*?)\"")
+        return pattern.find(json)?.groupValues?.get(1)
+    }
+
+    private fun extractJsonNumber(json: String, key: String): Double? {
+        val pattern = Regex("\"$key\":\\s*([\\d.]+)")
+        return pattern.find(json)?.groupValues?.get(1)?.toDoubleOrNull()
+    }
+}
