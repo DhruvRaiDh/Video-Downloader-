@@ -2,7 +2,8 @@ package com.example.downloader
 
 import android.os.Bundle
 import android.util.Log
-import androidx.activity.ComponentActivity
+
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,8 +20,11 @@ import com.yausername.ffmpeg.FFmpeg
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import android.app.PictureInPictureParams
+import android.util.Rational
+import android.os.Build
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
 
@@ -84,5 +88,19 @@ class MainActivity : ComponentActivity() {
         }
       }
     }
+  }
+
+  // Handle PiP automatically when leaving the app if in PlayerScreen
+  override fun onUserLeaveHint() {
+      super.onUserLeaveHint()
+      // Since we don't easily know if PlayerScreen is open globally, we rely on a flag or we can just try to enter PiP 
+      // if we want to. However, it's better to let PlayerScreen tell us, or we provide a PiP button.
+      // Let's rely on a static/singleton state or we can just pass a callback to PlayerScreen.
+      // A simple way is to use a mutable state or let PlayerScreen register a listener.
+      onUserLeaveHintCallback?.invoke()
+  }
+
+  companion object {
+      var onUserLeaveHintCallback: (() -> Unit)? = null
   }
 }

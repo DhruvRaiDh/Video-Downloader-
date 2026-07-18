@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.PictureInPicture
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,9 +24,15 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import com.example.downloader.MainActivity
 import com.example.downloader.theme.DarkBackground
 import com.example.downloader.theme.DarkOnSurface
 import java.io.File
+import android.app.PictureInPictureParams
+import android.util.Rational
+import android.os.Build
+import android.content.res.Configuration
+import androidx.fragment.app.FragmentActivity
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,7 +57,12 @@ fun PlayerScreen(
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_PAUSE -> {
-                    exoPlayer.pause()
+                    val activity = context as? FragmentActivity
+                    if (activity != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && activity.isInPictureInPictureMode) {
+                        // Do not pause if entering PiP
+                    } else {
+                        exoPlayer.pause()
+                    }
                 }
                 Lifecycle.Event.ON_RESUME -> {
                     exoPlayer.play()
@@ -61,33 +74,64 @@ fun PlayerScreen(
 
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
-            exoPlayer.release()
+            exoPlayer.stop()
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                exoPlayer.release()
+            }, 400)
+        }
+    }
+
+    val enterPiP = {
+        val activity = context as? FragmentActivity
+        if (activity != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val params = PictureInPictureParams.Builder()
+                .setAspectRatio(Rational(16, 9))
+                .build()
+            activity.enterPictureInPictureMode(params)
+        }
+    }
+
+    DisposableEffect(Unit) {
+        MainActivity.onUserLeaveHintCallback = {
+            enterPiP()
+        }
+        onDispose {
+            MainActivity.onUserLeaveHintCallback = null
+        }
+    }
+
+    // Check if in PiP mode
+    var isPiPMode by remember { mutableStateOf(false) }
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    LaunchedEffect(configuration) {
+        val activity = context as? FragmentActivity
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && activity != null) {
+            isPiPMode = activity.isInPictureInPictureMode
         }
     }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = fileName,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = DarkOnSurface
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.primary)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = DarkBackground,
-                    titleContentColor = DarkOnSurface
+            if (!isPiPMode) {
+                TopAppBar(
+                    title = {
+                        Text(text = fileName, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = DarkOnSurface)
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.primary)
+                        }
+                    },
+                    actions = {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            IconButton(onClick = enterPiP) {
+                                Icon(Icons.Default.PictureInPicture, contentDescription = "PiP", tint = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = DarkBackground, titleContentColor = DarkOnSurface)
                 )
-            )
+            }
         },
         containerColor = Color.Black
     ) { paddingValues ->
@@ -100,12 +144,16 @@ fun PlayerScreen(
         ) {
             AndroidView(
                 factory = { ctx ->
-                    PlayerView(ctx).apply {
+                    val view = android.view.LayoutInflater.from(ctx).inflate(com.example.downloader.R.layout.view_player, null) as PlayerView
+                    view.apply {
                         player = exoPlayer
-                        useController = true
+                        useController = !isPiPMode
                         setShowNextButton(false)
                         setShowPreviousButton(false)
                     }
+                },
+                update = { view ->
+                    view.useController = !isPiPMode
                 },
                 modifier = Modifier.fillMaxSize()
             )

@@ -27,25 +27,69 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
 
     fun loadFiles() {
         viewModelScope.launch(Dispatchers.IO) {
+            val fileList = mutableListOf<DownloadedFile>()
+            val projection = arrayOf(
+                android.provider.MediaStore.Files.FileColumns.DATA,
+                android.provider.MediaStore.Files.FileColumns.SIZE,
+                android.provider.MediaStore.Files.FileColumns.DISPLAY_NAME,
+                android.provider.MediaStore.Files.FileColumns.DATE_MODIFIED
+            )
+            
+            val selection = "${android.provider.MediaStore.Files.FileColumns.DATA} LIKE ?"
+            val selectionArgs = arrayOf("%Download/DownloaderApp/%")
+            
+            val cursor = getApplication<Application>().contentResolver.query(
+                android.provider.MediaStore.Files.getContentUri("external"),
+                projection,
+                selection,
+                selectionArgs,
+                "${android.provider.MediaStore.Files.FileColumns.DATE_MODIFIED} DESC"
+            )
+            
+            cursor?.use {
+                val dataIndex = it.getColumnIndexOrThrow(android.provider.MediaStore.Files.FileColumns.DATA)
+                val sizeIndex = it.getColumnIndexOrThrow(android.provider.MediaStore.Files.FileColumns.SIZE)
+                val nameIndex = it.getColumnIndexOrThrow(android.provider.MediaStore.Files.FileColumns.DISPLAY_NAME)
+                
+                while (it.moveToNext()) {
+                    val path = it.getString(dataIndex)
+                    val size = it.getLong(sizeIndex)
+                    val name = it.getString(nameIndex)
+                    
+                    if (size > 0 && File(path).exists()) {
+                        val sizeMb = (size / (1024.0 * 1024.0)).roundToInt()
+                        fileList.add(
+                            DownloadedFile(
+                                name = name ?: File(path).name,
+                                sizeStr = "$sizeMb MB",
+                                path = path
+                            )
+                        )
+                    }
+                }
+            }
+            
+            // Fallback to standard File API
             val downloadDir = File(
                 Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
                 "DownloaderApp"
             )
-            
             if (downloadDir.exists() && downloadDir.isDirectory) {
-                val files = downloadDir.listFiles()?.filter { it.isFile }?.map { file ->
-                    val sizeMb = (file.length() / (1024.0 * 1024.0)).roundToInt()
-                    DownloadedFile(
-                        name = file.name,
-                        sizeStr = "$sizeMb MB",
-                        path = file.absolutePath
-                    )
-                } ?: emptyList()
-                
-                _downloads.value = files.sortedByDescending { File(it.path).lastModified() }
-            } else {
-                _downloads.value = emptyList()
+                downloadDir.listFiles()?.filter { it.isFile }?.forEach { file ->
+                    if (fileList.none { it.path == file.absolutePath }) {
+                        val sizeMb = (file.length() / (1024.0 * 1024.0)).roundToInt()
+                        fileList.add(
+                            DownloadedFile(
+                                name = file.name,
+                                sizeStr = "$sizeMb MB",
+                                path = file.absolutePath
+                            )
+                        )
+                    }
+                }
             }
+            
+            _downloads.value = fileList.sortedByDescending { File(it.path).lastModified() }
         }
     }
 

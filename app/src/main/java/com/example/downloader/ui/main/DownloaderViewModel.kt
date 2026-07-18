@@ -21,6 +21,13 @@ data class VideoInfoData(
     val formats: List<FormatOption>
 )
 
+data class PlaylistItem(
+    val id: String,
+    val title: String,
+    val url: String,
+    val thumbnail: String?
+)
+
 data class FormatOption(
     val formatId: String,
     val label: String,   // e.g. "1080p", "720p", "best"
@@ -32,6 +39,7 @@ sealed class DownloadState {
     object Idle : DownloadState()
     object FetchingInfo : DownloadState()
     data class InfoReady(val info: VideoInfoData) : DownloadState()
+    data class PlaylistReady(val items: List<PlaylistItem>) : DownloadState()
     object Downloading : DownloadState()
     object Success : DownloadState()
     data class Error(val message: String) : DownloadState()
@@ -51,7 +59,7 @@ class DownloaderViewModel(application: Application) : AndroidViewModel(applicati
     private var currentUrl: String = ""
 
     // Step 1: Fetch video info
-    fun fetchInfo(url: String) {
+    fun fetchInfo(url: String, isPlaylist: Boolean = false) {
         val trimmed = url.trim()
         if (trimmed.isBlank()) {
             _state.value = DownloadState.Error("URL cannot be empty")
@@ -75,6 +83,34 @@ class DownloaderViewModel(application: Application) : AndroidViewModel(applicati
                 val request = YoutubeDLRequest(trimmed)
                 request.addOption("--dump-json")
                 request.addOption("--no-download")
+                
+                if (isPlaylist) {
+                    request.addOption("--flat-playlist")
+                    request.addOption("--playlist-end", "50")
+                    
+                    val response = YoutubeDL.getInstance().execute(request, null, null)
+                    val output = response.out
+                    
+                    val items = mutableListOf<PlaylistItem>()
+                    output.lines().forEach { line ->
+                        if (line.isNotBlank() && line.startsWith("{")) {
+                            val id = extractJsonString(line, "id") ?: ""
+                            val title = extractJsonString(line, "title") ?: "Unknown Title"
+                            val entryUrl = extractJsonString(line, "url") ?: (if (id.isNotBlank()) "https://youtube.com/watch?v=$id" else "")
+                            val thumbnail = extractJsonString(line, "thumbnail")
+                            if (entryUrl.isNotBlank()) {
+                                items.add(PlaylistItem(id, title, entryUrl, thumbnail))
+                            }
+                        }
+                    }
+                    
+                    if (items.isEmpty()) {
+                        _state.value = DownloadState.Error("No videos found in playlist")
+                    } else {
+                        _state.value = DownloadState.PlaylistReady(items)
+                    }
+                    return@launch
+                }
                 
                 val response = YoutubeDL.getInstance().execute(request, null, null)
                 val output = response.out
@@ -162,6 +198,32 @@ class DownloaderViewModel(application: Application) : AndroidViewModel(applicati
         } catch (e: Exception) {
             Log.e("DownloaderVM", "Failed to queue download", e)
             _state.value = DownloadState.Error(e.message ?: "Failed to queue download")
+        }
+    }
+
+    fun downloadMultiple(items: List<PlaylistItem>, isAudio: Boolean) {
+        try {
+            items.forEach { item ->
+                val jobId = DownloadManager.addJob(
+                    url = item.url,
+                    title = item.title,
+                    formatId = "best",
+                    isAudio = isAudio,
+                    isPlaylist = false
+                )
+                
+                val intent = android.content.Intent(getApplication(), com.example.downloader.service.DownloadService::class.java).apply {
+                    action = com.example.downloader.service.DownloadService.ACTION_START_DOWNLOAD
+                    putExtra(com.example.downloader.service.DownloadService.EXTRA_JOB_ID, jobId)
+                }
+                androidx.core.content.ContextCompat.startForegroundService(getApplication(), intent)
+            }
+            
+            reset()
+            _statusMessage.value = "${items.size} downloads queued!"
+        } catch (e: Exception) {
+            Log.e("DownloaderVM", "Failed to queue multiple downloads", e)
+            _state.value = DownloadState.Error(e.message ?: "Failed to queue downloads")
         }
     }
 

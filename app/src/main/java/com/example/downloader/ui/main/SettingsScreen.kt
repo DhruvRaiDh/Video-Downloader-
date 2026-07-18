@@ -7,6 +7,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -33,9 +36,52 @@ fun SettingsTab() {
     
     val isAppLockEnabled by appSettings.isAppLockEnabledFlow.collectAsState(initial = false)
     val appLockPassword by appSettings.appLockPasswordFlow.collectAsState(initial = null)
+    val isBiometricEnabled by appSettings.isBiometricEnabledFlow.collectAsState(initial = false)
+    val isWifiOnly by appSettings.isWifiOnlyFlow.collectAsState(initial = false)
 
     var showSetPasswordDialog by remember { mutableStateOf(false) }
     var showUpdatePasswordDialog by remember { mutableStateOf(false) }
+    var showHistoryDialog by remember { mutableStateOf(false) }
+
+    if (showHistoryDialog) {
+        val historyItems = remember { mutableStateOf<List<com.example.downloader.data.HistoryItem>>(emptyList()) }
+        LaunchedEffect(Unit) {
+            historyItems.value = com.example.downloader.data.DownloadHistoryHelper.getHistory(context)
+        }
+        AlertDialog(
+            onDismissRequest = { showHistoryDialog = false },
+            title = { Text("Download History") },
+            text = {
+                if (historyItems.value.isEmpty()) {
+                    Text("No history found.", color = DarkOnSurfaceVariant)
+                } else {
+                    androidx.compose.foundation.lazy.LazyColumn(modifier = Modifier.height(300.dp)) {
+                        items(historyItems.value.size) { index ->
+                            val item = historyItems.value[index]
+                            Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                                Text(item.title, color = DarkOnSurface, fontSize = 14.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                val dateStr = java.text.SimpleDateFormat("MMM dd, yyyy HH:mm", java.util.Locale.getDefault()).format(java.util.Date(item.timestamp))
+                                Text("$dateStr • ${if (item.isAudio) "Audio" else "Video"}", color = DarkOnSurfaceVariant, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showHistoryDialog = false }) { Text("Close", color = MaterialTheme.colorScheme.primary) }
+            },
+            dismissButton = {
+                TextButton(onClick = { 
+                    coroutineScope.launch { 
+                        com.example.downloader.data.DownloadHistoryHelper.clearHistory(context)
+                        showHistoryDialog = false 
+                    }
+                }) { Text("Clear History", color = DarkError) }
+            },
+            containerColor = DarkSurfaceContainerHigh,
+            titleContentColor = DarkOnSurface
+        )
+    }
 
     if (showSetPasswordDialog) {
         var password by remember { mutableStateOf("") }
@@ -236,6 +282,78 @@ fun SettingsTab() {
                         ) {
                             Text("Update Password")
                         }
+                    }
+
+                    if (isAppLockEnabled) {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Fingerprint, contentDescription = null, tint = DarkOnSurfaceVariant, modifier = Modifier.size(24.dp))
+                                Spacer(modifier = Modifier.width(16.dp))
+                                Column {
+                                    Text("Biometric Unlock", fontSize = 16.sp, color = DarkOnSurface, fontWeight = FontWeight.Medium)
+                                    Text("Use fingerprint or face", fontSize = 12.sp, color = DarkOnSurfaceVariant)
+                                }
+                            }
+                            Switch(
+                                checked = isBiometricEnabled,
+                                onCheckedChange = { checked -> coroutineScope.launch { appSettings.setBiometricEnabled(checked) } },
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = DarkSurface, checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                    uncheckedThumbColor = DarkOnSurfaceVariant, uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+            Text("NETWORK & DATA", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = DarkOnSurfaceVariant, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 12.dp))
+
+            Card(
+                modifier = Modifier.fillMaxWidth().border(1.dp, GlassBorder, RoundedCornerShape(12.dp)),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = DarkSurfaceContainerHigh)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Wifi, contentDescription = null, tint = DarkOnSurfaceVariant, modifier = Modifier.size(24.dp))
+                            Spacer(modifier = Modifier.width(16.dp))
+                            Column {
+                                Text("Wi-Fi Only", fontSize = 16.sp, color = DarkOnSurface, fontWeight = FontWeight.Medium)
+                                Text("Pause downloads on cellular data", fontSize = 12.sp, color = DarkOnSurfaceVariant)
+                            }
+                        }
+                        Switch(
+                            checked = isWifiOnly,
+                            onCheckedChange = { checked -> coroutineScope.launch { appSettings.setWifiOnly(checked) } },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = DarkSurface, checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                uncheckedThumbColor = DarkOnSurfaceVariant, uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
+                            )
+                        )
+                    }
+                    
+                    Spacer(modifier = Modifier.height(16.dp))
+                    OutlinedButton(
+                        onClick = { showHistoryDialog = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = DarkOnSurface),
+                        border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(brush = Brush.linearGradient(listOf(DarkOutlineVariant, DarkOutlineVariant)))
+                    ) {
+                        Icon(Icons.Default.History, null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("View Download History")
                     }
                 }
             }

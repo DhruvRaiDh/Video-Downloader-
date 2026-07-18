@@ -21,15 +21,39 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.downloader.data.AppSettings
 import com.example.downloader.theme.*
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
 
 @Composable
 fun AppLockScreen(onUnlockSuccess: () -> Unit) {
     val context = LocalContext.current
     val appSettings = remember { AppSettings(context) }
     val correctPassword by appSettings.appLockPasswordFlow.collectAsState(initial = null)
+    val isBiometricEnabled by appSettings.isBiometricEnabledFlow.collectAsState(initial = false)
 
     var passwordInput by remember { mutableStateOf("") }
     var errorMsg by remember { mutableStateOf("") }
+
+    LaunchedEffect(isBiometricEnabled) {
+        val fragmentActivity = context as? FragmentActivity
+        if (isBiometricEnabled && fragmentActivity != null) {
+            val executor = ContextCompat.getMainExecutor(context)
+            val biometricPrompt = BiometricPrompt(fragmentActivity, executor,
+                object : BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                        onUnlockSuccess()
+                    }
+                }
+            )
+            val promptInfo = BiometricPrompt.PromptInfo.Builder()
+                .setTitle("Unlock Downloader")
+                .setSubtitle("Authenticate to access your downloads")
+                .setNegativeButtonText("Use Password")
+                .build()
+            biometricPrompt.authenticate(promptInfo)
+        }
+    }
 
     Column(
         modifier = Modifier

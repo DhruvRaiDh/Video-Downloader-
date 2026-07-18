@@ -8,7 +8,7 @@ android {
     namespace = "com.example.downloader"
     compileSdk = 36
     defaultConfig {
-        applicationId = "com.example.downloader.beta"
+        applicationId = "com.example.downloader"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
@@ -98,4 +98,13 @@ dependencies {
 
   // DataStore
   implementation("androidx.datastore:datastore-preferences:1.1.1")
+
+  // Biometric
+  implementation("androidx.biometric:biometric:1.2.0-alpha05")
+
+  // WorkManager
+  implementation("androidx.work:work-runtime-ktx:2.9.0")
+  
+  // Gson for JSON parsing in DataStore
+  implementation("com.google.code.gson:gson:2.10.1")
 }

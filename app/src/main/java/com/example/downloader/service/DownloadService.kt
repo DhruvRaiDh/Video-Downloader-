@@ -16,6 +16,12 @@ import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
 import kotlinx.coroutines.*
 import java.io.File
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import com.example.downloader.data.AppSettings
+import com.example.downloader.data.DownloadHistoryHelper
+import com.example.downloader.data.HistoryItem
+import kotlinx.coroutines.flow.first
 
 class DownloadService : Service() {
 
@@ -54,6 +60,19 @@ class DownloadService : Service() {
         val job = DownloadManager.jobs.value.find { it.id == jobId } ?: return
         
         try {
+            // Check Wi-Fi Only setting
+            val appSettings = AppSettings(applicationContext)
+            val isWifiOnly = appSettings.isWifiOnlyFlow.first()
+            if (isWifiOnly) {
+                val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+                val network = cm.activeNetwork
+                val capabilities = cm.getNetworkCapabilities(network)
+                val hasWifi = capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+                if (!hasWifi) {
+                    throw Exception("Download paused: Waiting for Wi-Fi")
+                }
+            }
+
             val downloadDir = File(
                 Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
                 "DownloaderApp"
@@ -61,7 +80,8 @@ class DownloadService : Service() {
             if (!downloadDir.exists()) downloadDir.mkdirs()
 
             val request = YoutubeDLRequest(job.url)
-            request.addOption("-o", "${downloadDir.absolutePath}/%(title)s.%(ext)s")
+            val outputPath = "${downloadDir.absolutePath}/%(title)s.%(ext)s"
+            request.addOption("-o", outputPath)
             request.addOption("--no-mtime")
             
             if (job.isPlaylist) {
@@ -96,6 +116,15 @@ class DownloadService : Service() {
             }
 
             DownloadManager.markSuccess(jobId)
+            
+            // Save to history
+            val historyItem = HistoryItem(
+                id = jobId,
+                title = job.title,
+                timestamp = System.currentTimeMillis(),
+                isAudio = job.isAudio
+            )
+            DownloadHistoryHelper.addHistoryItem(applicationContext, historyItem)
             
         } catch (e: Exception) {
             Log.e("DownloadService", "Download failed for ${job.title}", e)
