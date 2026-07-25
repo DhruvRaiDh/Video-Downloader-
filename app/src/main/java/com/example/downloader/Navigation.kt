@@ -45,6 +45,14 @@ fun MainNavigation(sharedUrl: String? = null) {
                   onBack = { backStack.removeLastOrNull() }
               )
             }
+            entry<MusicPlayerNav> {
+              val nav = it as MusicPlayerNav
+              com.example.downloader.ui.main.MusicPlayerScreen(
+                  filePath = nav.path,
+                  fileName = nav.name,
+                  onBack = { backStack.removeLastOrNull() }
+              )
+            }
           },
       )
   }

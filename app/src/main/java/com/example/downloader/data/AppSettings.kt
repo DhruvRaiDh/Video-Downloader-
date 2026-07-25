@@ -4,8 +4,10 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -21,6 +23,8 @@ class AppSettings(private val context: Context) {
         private val BIOMETRIC_ENABLED = booleanPreferencesKey("biometric_enabled")
         private val WIFI_ONLY = booleanPreferencesKey("wifi_only")
         private val DOWNLOAD_HISTORY = stringPreferencesKey("download_history")
+        private val PLAYLIST_LIMIT = intPreferencesKey("playlist_limit")
+        private val CUSTOM_BOOKMARKS = stringSetPreferencesKey("custom_bookmarks")
     }
 
     val isAppLockEnabledFlow: Flow<Boolean> = context.dataStore.data.map { it[APP_LOCK_ENABLED] ?: false }
@@ -29,6 +33,8 @@ class AppSettings(private val context: Context) {
     val isBiometricEnabledFlow: Flow<Boolean> = context.dataStore.data.map { it[BIOMETRIC_ENABLED] ?: false }
     val isWifiOnlyFlow: Flow<Boolean> = context.dataStore.data.map { it[WIFI_ONLY] ?: false }
     val downloadHistoryFlow: Flow<String> = context.dataStore.data.map { it[DOWNLOAD_HISTORY] ?: "[]" }
+    val playlistLimitFlow: Flow<Int> = context.dataStore.data.map { it[PLAYLIST_LIMIT] ?: 25 }
+    val customBookmarksFlow: Flow<Set<String>> = context.dataStore.data.map { it[CUSTOM_BOOKMARKS] ?: emptySet() }
 
     suspend fun setAppLockEnabled(enabled: Boolean) {
         context.dataStore.edit { it[APP_LOCK_ENABLED] = enabled }
@@ -45,7 +51,22 @@ class AppSettings(private val context: Context) {
     suspend fun setWifiOnly(enabled: Boolean) {
         context.dataStore.edit { it[WIFI_ONLY] = enabled }
     }
-    suspend fun setDownloadHistory(jsonArray: String) {
-        context.dataStore.edit { it[DOWNLOAD_HISTORY] = jsonArray }
+    suspend fun setDownloadHistory(historyJson: String) {
+        context.dataStore.edit { it[DOWNLOAD_HISTORY] = historyJson }
+    }
+    suspend fun setPlaylistLimit(limit: Int) {
+        context.dataStore.edit { it[PLAYLIST_LIMIT] = limit }
+    }
+    suspend fun addCustomBookmark(bookmark: String) {
+        context.dataStore.edit { prefs ->
+            val current = prefs[CUSTOM_BOOKMARKS] ?: emptySet()
+            prefs[CUSTOM_BOOKMARKS] = current + bookmark
+        }
+    }
+    suspend fun removeCustomBookmark(bookmark: String) {
+        context.dataStore.edit { prefs ->
+            val current = prefs[CUSTOM_BOOKMARKS] ?: emptySet()
+            prefs[CUSTOM_BOOKMARKS] = current - bookmark
+        }
     }
 }

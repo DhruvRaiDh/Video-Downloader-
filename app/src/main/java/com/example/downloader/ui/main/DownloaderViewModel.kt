@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.io.File
 import com.example.downloader.data.DownloadManager
+import com.example.downloader.data.AppSettings
+import kotlinx.coroutines.flow.first
 
 data class VideoInfoData(
     val title: String,
@@ -39,7 +41,7 @@ sealed class DownloadState {
     object Idle : DownloadState()
     object FetchingInfo : DownloadState()
     data class InfoReady(val info: VideoInfoData) : DownloadState()
-    data class PlaylistReady(val items: List<PlaylistItem>) : DownloadState()
+    data class PlaylistReady(val items: List<PlaylistItem>, val isStillLoading: Boolean = false) : DownloadState()
     object Downloading : DownloadState()
     object Success : DownloadState()
     data class Error(val message: String) : DownloadState()
@@ -80,34 +82,28 @@ class DownloaderViewModel(application: Application) : AndroidViewModel(applicati
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                // Read playlist limit from settings
+                val appSettings = AppSettings(getApplication())
+                val limit = appSettings.playlistLimitFlow.first()
+
                 val request = YoutubeDLRequest(trimmed)
                 request.addOption("--dump-json")
                 request.addOption("--no-download")
                 
                 if (isPlaylist) {
-                    request.addOption("--flat-playlist")
-                    request.addOption("--playlist-end", "50")
+                    val isMix = trimmed.contains("list=RD") || trimmed.contains("start_radio=")
                     
-                    val response = YoutubeDL.getInstance().execute(request, null, null)
-                    val output = response.out
-                    
-                    val items = mutableListOf<PlaylistItem>()
-                    output.lines().forEach { line ->
-                        if (line.isNotBlank() && line.startsWith("{")) {
-                            val id = extractJsonString(line, "id") ?: ""
-                            val title = extractJsonString(line, "title") ?: "Unknown Title"
-                            val entryUrl = extractJsonString(line, "url") ?: (if (id.isNotBlank()) "https://youtube.com/watch?v=$id" else "")
-                            val thumbnail = extractJsonString(line, "thumbnail")
-                            if (entryUrl.isNotBlank()) {
-                                items.add(PlaylistItem(id, title, entryUrl, thumbnail))
-                            }
+                    if (!isMix) {
+                        // Normal playlist: use fast --flat-playlist
+                        val items = fetchPlaylistFlat(trimmed, limit)
+                        if (items == null || items.isEmpty()) {
+                            _state.value = DownloadState.Error("No videos found in playlist")
+                        } else {
+                            _state.value = DownloadState.PlaylistReady(items)
                         }
-                    }
-                    
-                    if (items.isEmpty()) {
-                        _state.value = DownloadState.Error("No videos found in playlist")
                     } else {
-                        _state.value = DownloadState.PlaylistReady(items)
+                        // Mix: progressive one-by-one loading
+                        fetchMixProgressive(trimmed, limit)
                     }
                     return@launch
                 }
@@ -232,6 +228,96 @@ class DownloaderViewModel(application: Application) : AndroidViewModel(applicati
         _progress.value = 0f
         _statusMessage.value = ""
         currentUrl = ""
+    }
+
+    /**
+     * Fast playlist fetch using --flat-playlist. Returns null if it times out.
+     */
+    private suspend fun fetchPlaylistFlat(url: String, limit: Int): List<PlaylistItem>? {
+        return try {
+            kotlinx.coroutines.withTimeoutOrNull(30_000L) {
+                val request = YoutubeDLRequest(url)
+                request.addOption("--dump-json")
+                request.addOption("--no-download")
+                request.addOption("--flat-playlist")
+                request.addOption("--playlist-end", limit.toString())
+
+                val response = YoutubeDL.getInstance().execute(request, null, null)
+                parsePlaylistOutput(response.out)
+            }
+        } catch (e: Exception) {
+            Log.e("DownloaderVM", "Flat playlist fetch failed", e)
+            null
+        }
+    }
+
+    /**
+     * Progressive Mix fetching: fetches each video one-by-one and updates the UI in real-time.
+     */
+    private suspend fun fetchMixProgressive(url: String, limit: Int) {
+        val collectedItems = mutableListOf<PlaylistItem>()
+        // Show empty list with loading indicator immediately
+        _state.value = DownloadState.PlaylistReady(emptyList(), isStillLoading = true)
+        _statusMessage.value = "Loading mix videos..."
+
+        try {
+            val request = YoutubeDLRequest(url)
+            request.addOption("--dump-json")
+            request.addOption("--no-download")
+            request.addOption("--playlist-end", limit.toString())
+            request.addOption("--no-warnings")
+            request.addOption("--ignore-errors")
+
+            val response = YoutubeDL.getInstance().execute(request, null, null)
+            val output = response.out
+
+            output.lines().forEach { line ->
+                if (line.isNotBlank() && line.startsWith("{")) {
+                    val id = extractJsonString(line, "id") ?: ""
+                    val title = extractJsonString(line, "title") ?: "Unknown Title"
+                    val entryUrl = extractJsonString(line, "url")
+                        ?: extractJsonString(line, "webpage_url")
+                        ?: (if (id.isNotBlank()) "https://youtube.com/watch?v=$id" else "")
+                    val thumbnail = extractJsonString(line, "thumbnail")
+                    if (entryUrl.isNotBlank()) {
+                        collectedItems.add(PlaylistItem(id, title, entryUrl, thumbnail))
+                        // Update UI with each new item
+                        _state.value = DownloadState.PlaylistReady(
+                            items = collectedItems.toList(),
+                            isStillLoading = true
+                        )
+                        _statusMessage.value = "Loaded ${collectedItems.size} videos..."
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("DownloaderVM", "Progressive mix fetch failed", e)
+        }
+
+        if (collectedItems.isEmpty()) {
+            _state.value = DownloadState.Error("No videos found in mix")
+        } else {
+            _state.value = DownloadState.PlaylistReady(collectedItems.toList(), isStillLoading = false)
+            _statusMessage.value = "${collectedItems.size} videos loaded"
+        }
+    }
+
+    private fun parsePlaylistOutput(output: String): List<PlaylistItem> {
+        val items = mutableListOf<PlaylistItem>()
+        output.lines().forEach { line ->
+            if (line.isNotBlank() && line.startsWith("{")) {
+                val id = extractJsonString(line, "id") ?: ""
+                val title = extractJsonString(line, "title") ?: "Unknown Title"
+                val entryUrl = extractJsonString(line, "url")
+                    ?: extractJsonString(line, "webpage_url")
+                    ?: (if (id.isNotBlank()) "https://youtube.com/watch?v=$id" else "")
+                val thumbnail = extractJsonString(line, "thumbnail")
+                if (entryUrl.isNotBlank()) {
+                    items.add(PlaylistItem(id, title, entryUrl, thumbnail))
+                }
+            }
+        }
+        return items
     }
 
     // Simple JSON string extractor (no library needed)
