@@ -94,7 +94,7 @@ fun MainScreen(
 
   ModalNavigationDrawer(
     drawerState = drawerState,
-    gesturesEnabled = selectedTabIndex != 1,
+    gesturesEnabled = selectedTabIndex != 1 || drawerState.isOpen,
     drawerContent = {
       ModalDrawerSheet(
         drawerContainerColor = Color.Transparent,
