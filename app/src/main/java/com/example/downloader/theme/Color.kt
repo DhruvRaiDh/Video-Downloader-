@@ -49,11 +49,31 @@ val GlassBorder = Color(0x14FFFFFF)   // 8% white
 val GlowCyan = Color(0x4D4CD7F6)     // 30% cyan glow
 val GlowPurple = Color(0x4DDDB7FF)   // 30% purple glow
 
-// Light Theme (kept minimal — app is primarily dark)
+// Light Theme — Surfaces
 val LightBackground = Color(0xFFF0F4FF)
-val LightSurface = Color(0xFFFFFFFF)
-val LightPrimary = Color(0xFF00687A)
-val LightSecondary = Color(0xFF6F00BE)
+val LightSurface = Color(0xFFFAFAFA)
+val LightSurfaceBright = Color(0xFFFFFFFF)
+val LightSurfaceContainer = Color(0xFFF3F4F9)
+val LightSurfaceContainerHigh = Color(0xFFEBECEF)
+val LightSurfaceContainerHighest = Color(0xFFE1E2E8)
+val LightSurfaceContainerLow = Color(0xFFF9FAFF)
+val LightSurfaceContainerLowest = Color(0xFFFFFFFF)
+val LightSurfaceVariant = Color(0xFFE1E2E8)
+
+// Light Theme — On Colors
 val LightOnBackground = Color(0xFF0B1326)
 val LightOnSurface = Color(0xFF0B1326)
+val LightOnSurfaceVariant = Color(0xFF44474E)
 val LightOnPrimary = Color(0xFFFFFFFF)
+val LightOnPrimaryContainer = Color(0xFF001F25)
+val LightOnSecondary = Color(0xFFFFFFFF)
+val LightOnError = Color(0xFFFFFFFF)
+
+// Light Theme — Utility
+val LightOutline = Color(0xFF74777F)
+val LightOutlineVariant = Color(0xFFC4C6D0)
+val LightError = Color(0xFFBA1A1A)
+val LightErrorContainer = Color(0xFFFFDAD6)
+val LightInverseSurface = Color(0xFF2E3135)
+val LightInverseOnSurface = Color(0xFFF0F0F4)
+val LightInversePrimary = Color(0xFF4CD7F6)

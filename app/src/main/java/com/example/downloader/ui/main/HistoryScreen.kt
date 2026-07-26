@@ -75,21 +75,21 @@ fun HistoryTab(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onOpenDrawer, modifier = Modifier.padding(end = 8.dp)) {
-                    Icon(Icons.Default.Menu, contentDescription = "Menu", tint = DarkOnSurface)
+                    Icon(Icons.Default.Menu, contentDescription = "Menu", tint = MaterialTheme.colorScheme.onSurface)
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Download History", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = DarkOnSurface)
-                    Text("Past downloaded media logs", fontSize = 12.sp, color = DarkOnSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+                    Text("Download History", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("Past downloaded media logs", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
                 }
                 if (historyItems.value.isNotEmpty()) {
                     IconButton(onClick = { showClearDialog = true }) {
-                        Icon(Icons.Default.Delete, contentDescription = "Clear History", tint = DarkError)
+                        Icon(Icons.Default.Delete, contentDescription = "Clear History", tint = MaterialTheme.colorScheme.error)
                     }
                 }
             }
         }
 
-        HorizontalDivider(color = DarkOutlineVariant.copy(alpha = 0.5f), thickness = 0.5.dp)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), thickness = 0.5.dp)
 
         if (historyItems.value.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -98,11 +98,11 @@ fun HistoryTab(
                         Icons.Outlined.History,
                         contentDescription = null,
                         modifier = Modifier.size(64.dp),
-                        tint = DarkOutline
+                        tint = MaterialTheme.colorScheme.outline
                     )
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text("No History Yet", fontSize = 16.sp, color = DarkOnSurfaceVariant, fontWeight = FontWeight.Medium)
-                    Text("Your completed downloads will appear here", fontSize = 13.sp, color = DarkOutline, modifier = Modifier.padding(top = 4.dp))
+                    Text("No History Yet", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Medium)
+                    Text("Your completed downloads will appear here", fontSize = 13.sp, color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(top = 4.dp))
                 }
             }
         } else {
@@ -148,7 +148,7 @@ fun HistoryTab(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     item.title,
-                                    color = DarkOnSurface,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Medium,
                                     maxLines = 1,
@@ -158,7 +158,7 @@ fun HistoryTab(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         dateStr,
-                                        color = DarkOnSurfaceVariant,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         fontSize = 12.sp
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
@@ -183,3 +183,4 @@ fun HistoryTab(
         }
     }
 }
+

@@ -58,7 +58,7 @@ fun AppLockScreen(onUnlockSuccess: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
+            .background(MaterialTheme.colorScheme.background)
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -87,8 +87,8 @@ fun AppLockScreen(onUnlockSuccess: () -> Unit) {
         }
 
         Spacer(modifier = Modifier.height(24.dp))
-        Text("App Locked", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = DarkOnSurface)
-        Text("Enter password to continue", fontSize = 14.sp, color = DarkOnSurfaceVariant, modifier = Modifier.padding(top = 8.dp, bottom = 32.dp))
+        Text("App Locked", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        Text("Enter password to continue", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp, bottom = 32.dp))
 
         Card(
             modifier = Modifier
@@ -104,21 +104,21 @@ fun AppLockScreen(onUnlockSuccess: () -> Unit) {
                         passwordInput = it
                         errorMsg = ""
                     },
-                    label = { Text("Password", color = DarkOnSurfaceVariant) },
+                    label = { Text("Password", color = MaterialTheme.colorScheme.onSurfaceVariant) },
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = DarkOnSurface,
-                        unfocusedTextColor = DarkOnSurface,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                         focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = DarkOutlineVariant,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                         cursorColor = MaterialTheme.colorScheme.primary
                     )
                 )
                 
                 if (errorMsg.isNotEmpty()) {
-                    Text(errorMsg, color = DarkError, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+                    Text(errorMsg, color = MaterialTheme.colorScheme.error, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
                 }
                 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -146,3 +146,4 @@ fun AppLockScreen(onUnlockSuccess: () -> Unit) {
         }
     }
 }
+

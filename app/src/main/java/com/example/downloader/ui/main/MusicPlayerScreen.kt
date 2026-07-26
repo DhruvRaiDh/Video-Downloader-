@@ -122,16 +122,16 @@ fun MusicPlayerScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Now Playing", color = DarkOnSurface) },
+                title = { Text("Now Playing", color = MaterialTheme.colorScheme.onSurface) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = DarkOnSurface)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onSurface)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = DarkBackground)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         },
-        containerColor = DarkBackground
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -174,7 +174,7 @@ fun MusicPlayerScreen(
                 text = title,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
-                color = DarkOnSurface,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -182,7 +182,7 @@ fun MusicPlayerScreen(
             Text(
                 text = artist,
                 fontSize = 16.sp,
-                color = DarkOnSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -209,8 +209,8 @@ fun MusicPlayerScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(formatTime(currentPosition), color = DarkOnSurfaceVariant, fontSize = 12.sp)
-                Text(formatTime(duration), color = DarkOnSurfaceVariant, fontSize = 12.sp)
+                Text(formatTime(currentPosition), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                Text(formatTime(duration), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -224,7 +224,7 @@ fun MusicPlayerScreen(
                     val pos = (exoPlayer.currentPosition - 10000).coerceAtLeast(0)
                     exoPlayer.seekTo(pos)
                 }) {
-                    Icon(Icons.Default.Replay10, contentDescription = "Rewind", tint = DarkOnSurface, modifier = Modifier.size(36.dp))
+                    Icon(Icons.Default.Replay10, contentDescription = "Rewind", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(36.dp))
                 }
                 
                 FloatingActionButton(
@@ -238,7 +238,7 @@ fun MusicPlayerScreen(
                     Icon(
                         if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                         contentDescription = "Play/Pause",
-                        tint = DarkBackground,
+                        tint = MaterialTheme.colorScheme.background,
                         modifier = Modifier.size(36.dp)
                     )
                 }
@@ -247,7 +247,7 @@ fun MusicPlayerScreen(
                     val pos = (exoPlayer.currentPosition + 10000).coerceAtMost(duration)
                     exoPlayer.seekTo(pos)
                 }) {
-                    Icon(Icons.Default.Forward10, contentDescription = "Forward", tint = DarkOnSurface, modifier = Modifier.size(36.dp))
+                    Icon(Icons.Default.Forward10, contentDescription = "Forward", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(36.dp))
                 }
             }
         }
@@ -260,3 +260,4 @@ private fun formatTime(ms: Long): String {
     val secs = totalSecs % 60
     return String.format("%02d:%02d", mins, secs)
 }
+

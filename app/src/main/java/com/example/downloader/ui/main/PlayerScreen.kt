@@ -32,8 +32,6 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.ui.PlayerView
 import com.example.downloader.MainActivity
-import com.example.downloader.theme.DarkBackground
-import com.example.downloader.theme.DarkOnSurface
 import java.io.File
 import android.app.PictureInPictureParams
 import android.util.Rational
@@ -159,7 +157,7 @@ fun PlayerScreen(
             if (!isPiPMode && !isLandscape) {
                 TopAppBar(
                     title = {
-                        Text(text = fileName, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = DarkOnSurface)
+                        Text(text = fileName, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
                     },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
@@ -179,7 +177,7 @@ fun PlayerScreen(
                             }
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = DarkBackground, titleContentColor = DarkOnSurface)
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background, titleContentColor = MaterialTheme.colorScheme.onSurface)
                 )
             }
         },
@@ -223,3 +221,4 @@ fun PlayerScreen(
         }
     }
 }
+

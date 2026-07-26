@@ -72,22 +72,42 @@ fun MainScreen(
   var selectedTabIndex by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
   val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
   val scope = rememberCoroutineScope()
+  val context = LocalContext.current
+  val appSettings = remember { AppSettings(context) }
+  val mascotAvatar by appSettings.mascotAvatarFlow.collectAsState(initial = "sidebar_mascot")
+  
+  val mascotResId = when (mascotAvatar) {
+      "mascot_kawaii" -> R.drawable.mascot_kawaii
+      "chibi_luffy" -> R.drawable.chibi_luffy
+      "chibi_zoro" -> R.drawable.chibi_zoro
+      "chibi_naruto" -> R.drawable.chibi_naruto
+      "chibi_kakashi" -> R.drawable.chibi_kakashi
+      "chibi_goku" -> R.drawable.chibi_goku
+      "chibi_vegeta" -> R.drawable.chibi_vegeta
+      "chibi_paimon" -> R.drawable.chibi_paimon
+      "chibi_zhongli" -> R.drawable.chibi_zhongli
+      "chibi_march7th" -> R.drawable.chibi_march7th
+      "chibi_kafka" -> R.drawable.chibi_kafka
+      "chibi_rover_wuwa" -> R.drawable.chibi_rover_wuwa
+      else -> R.drawable.sidebar_mascot
+  }
 
   ModalNavigationDrawer(
     drawerState = drawerState,
+    gesturesEnabled = selectedTabIndex != 0,
     drawerContent = {
       ModalDrawerSheet(
         drawerContainerColor = Color.Transparent,
-        drawerContentColor = DarkOnSurface,
+        drawerContentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier
             .width(280.dp)
             .fillMaxHeight()
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        DarkSurfaceContainerHigh,
-                        DarkSurfaceContainerHigh.copy(alpha = 0.97f),
-                        DarkBackground
+                        MaterialTheme.colorScheme.surfaceContainerHigh,
+                        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.97f),
+                        MaterialTheme.colorScheme.background
                     )
                 )
             )
@@ -134,7 +154,7 @@ fun MainScreen(
                         )
                 ) {
                     Image(
-                        painter = painterResource(id = R.drawable.sidebar_mascot),
+                        painter = painterResource(id = mascotResId),
                         contentDescription = "NeonLoad Mascot",
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
@@ -146,13 +166,13 @@ fun MainScreen(
                         "NeonLoad",
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
-                        color = DarkOnSurface,
+                        color = MaterialTheme.colorScheme.onSurface,
                         letterSpacing = (-0.5).sp
                     )
                     Text(
                         "Media Downloader",
                         fontSize = 12.sp,
-                        color = DarkOnSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         letterSpacing = 0.5.sp
                     )
                 }
@@ -172,7 +192,7 @@ fun MainScreen(
             "NAVIGATION",
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
-            color = DarkOnSurfaceVariant.copy(alpha = 0.6f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
             letterSpacing = 1.5.sp,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
         )
@@ -219,7 +239,7 @@ fun MainScreen(
                 Icon(
                     icon,
                     contentDescription = null,
-                    tint = if (isSelected) MaterialTheme.colorScheme.primary else DarkOnSurfaceVariant,
+                    tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(22.dp)
                 )
                 Spacer(modifier = Modifier.width(14.dp))
@@ -227,7 +247,7 @@ fun MainScreen(
                     label,
                     fontSize = 15.sp,
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                    color = if (isSelected) MaterialTheme.colorScheme.primary else DarkOnSurfaceVariant
+                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -245,7 +265,7 @@ fun MainScreen(
         Spacer(Modifier.height(8.dp))
 
         HorizontalDivider(
-            color = DarkOutlineVariant.copy(alpha = 0.2f),
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f),
             thickness = 0.5.dp,
             modifier = Modifier.padding(horizontal = 24.dp)
         )
@@ -257,7 +277,7 @@ fun MainScreen(
             "PREFERENCES",
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
-            color = DarkOnSurfaceVariant.copy(alpha = 0.6f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
             letterSpacing = 1.5.sp,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
         )
@@ -276,7 +296,7 @@ fun MainScreen(
 
         // ── Footer ──
         HorizontalDivider(
-            color = DarkOutlineVariant.copy(alpha = 0.2f),
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f),
             thickness = 0.5.dp,
             modifier = Modifier.padding(horizontal = 16.dp)
         )
@@ -289,14 +309,14 @@ fun MainScreen(
             Text(
                 "v1.0.0 • NeonLoad",
                 fontSize = 11.sp,
-                color = DarkOnSurfaceVariant.copy(alpha = 0.4f)
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
             )
         }
       }
     }
   ) {
     Scaffold(
-    containerColor = DarkBackground,
+    containerColor = MaterialTheme.colorScheme.background,
     bottomBar = {
       NavigationBar(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -318,8 +338,8 @@ fun MainScreen(
             indicatorColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f),
             selectedIconColor = MaterialTheme.colorScheme.primary,
             selectedTextColor = MaterialTheme.colorScheme.primary,
-            unselectedIconColor = DarkOnSurfaceVariant,
-            unselectedTextColor = DarkOnSurfaceVariant
+            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
           )
         )
         NavigationBarItem(
@@ -336,8 +356,8 @@ fun MainScreen(
             indicatorColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f),
             selectedIconColor = MaterialTheme.colorScheme.primary,
             selectedTextColor = MaterialTheme.colorScheme.primary,
-            unselectedIconColor = DarkOnSurfaceVariant,
-            unselectedTextColor = DarkOnSurfaceVariant
+            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
           )
         )
         NavigationBarItem(
@@ -354,8 +374,8 @@ fun MainScreen(
             indicatorColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f),
             selectedIconColor = MaterialTheme.colorScheme.primary,
             selectedTextColor = MaterialTheme.colorScheme.primary,
-            unselectedIconColor = DarkOnSurfaceVariant,
-            unselectedTextColor = DarkOnSurfaceVariant
+            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
           )
         )
       }
@@ -365,7 +385,7 @@ fun MainScreen(
       modifier = Modifier
         .fillMaxSize()
         .padding(paddingValues)
-        .background(DarkBackground)
+        .background(MaterialTheme.colorScheme.background)
     ) {
       var browserUrlToFetch by remember { mutableStateOf<String?>(null) }
       
@@ -438,7 +458,7 @@ fun DownloaderTab(
       // Top Bar with Hamburger
       Row(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
           IconButton(onClick = onOpenDrawer) {
-              Icon(Icons.Default.Menu, contentDescription = "Menu", tint = DarkOnSurface)
+              Icon(Icons.Default.Menu, contentDescription = "Menu", tint = MaterialTheme.colorScheme.onSurface)
           }
           Spacer(modifier = Modifier.weight(1f))
       }
@@ -469,8 +489,8 @@ fun DownloaderTab(
       }
 
       Spacer(modifier = Modifier.height(12.dp))
-      Text("NeonLoad", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = DarkOnSurface, letterSpacing = (-0.5).sp)
-      Text("Paste a URL to get started", fontSize = 13.sp, color = DarkOnSurfaceVariant, modifier = Modifier.padding(top = 4.dp, bottom = 24.dp))
+      Text("NeonLoad", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, letterSpacing = (-0.5).sp)
+      Text("Paste a URL to get started", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp, bottom = 24.dp))
     }
 
     // ── URL Input Card ──
@@ -481,7 +501,7 @@ fun DownloaderTab(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
       ) {
         Column(modifier = Modifier.padding(16.dp)) {
-          Text("MEDIA URL", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = DarkOnSurfaceVariant, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
+          Text("MEDIA URL", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
 
           OutlinedTextField(
             value = urlText,
@@ -491,16 +511,16 @@ fun DownloaderTab(
                     viewModel.reset()
                 }
             },
-            placeholder = { Text("https://youtube.com/watch?v=...", color = DarkOutline) },
+            placeholder = { Text("https://youtube.com/watch?v=...", color = MaterialTheme.colorScheme.outline) },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             enabled = state !is DownloadState.FetchingInfo,
             colors = OutlinedTextFieldDefaults.colors(
               focusedBorderColor = MaterialTheme.colorScheme.primary,
-              unfocusedBorderColor = DarkOutlineVariant,
+              unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
               cursorColor = MaterialTheme.colorScheme.primary,
-              focusedTextColor = DarkOnSurface,
-              unfocusedTextColor = DarkOnSurface,
+              focusedTextColor = MaterialTheme.colorScheme.onSurface,
+              unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
             ),
             singleLine = true,
             leadingIcon = { Icon(Icons.Default.Link, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp)) },
@@ -510,7 +530,7 @@ fun DownloaderTab(
                         urlText = "" 
                         viewModel.reset()
                     }) {
-                        Icon(Icons.Default.Clear, contentDescription = "Clear", tint = DarkOnSurfaceVariant)
+                        Icon(Icons.Default.Clear, contentDescription = "Clear", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -520,9 +540,9 @@ fun DownloaderTab(
               Checkbox(
                   checked = isPlaylist, 
                   onCheckedChange = { isPlaylist = it }, 
-                  colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary, uncheckedColor = DarkOutlineVariant)
+                  colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary, uncheckedColor = MaterialTheme.colorScheme.outlineVariant)
               )
-              Text("Download as Playlist", fontSize = 13.sp, color = DarkOnSurfaceVariant)
+              Text("Download as Playlist", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
           }
 
           Spacer(modifier = Modifier.height(4.dp))
@@ -565,7 +585,7 @@ fun DownloaderTab(
           Row(modifier = Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(modifier = Modifier.size(24.dp), color = MaterialTheme.colorScheme.primary, strokeWidth = 2.dp)
             Spacer(modifier = Modifier.width(16.dp))
-            Text("Fetching video info...", color = DarkOnSurface, fontSize = 14.sp)
+            Text("Fetching video info...", color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp)
           }
         }
         Spacer(modifier = Modifier.height(16.dp))
@@ -589,7 +609,7 @@ fun DownloaderTab(
               text = info.title,
               fontSize = 16.sp,
               fontWeight = FontWeight.SemiBold,
-              color = DarkOnSurface,
+              color = MaterialTheme.colorScheme.onSurface,
               maxLines = 2,
               overflow = TextOverflow.Ellipsis
             )
@@ -597,16 +617,16 @@ fun DownloaderTab(
             // Duration
             if (info.duration != null) {
               Row(modifier = Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Schedule, null, tint = DarkOnSurfaceVariant, modifier = Modifier.size(14.dp))
+                Icon(Icons.Default.Schedule, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(info.duration, fontSize = 12.sp, color = DarkOnSurfaceVariant)
+                Text(info.duration, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
               }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
             // Quality label
-            Text("SELECT QUALITY", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = DarkOnSurfaceVariant, letterSpacing = 1.sp)
+            Text("SELECT QUALITY", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
             Spacer(modifier = Modifier.height(8.dp))
 
             // Quality chips
@@ -621,11 +641,11 @@ fun DownloaderTab(
                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     selectedLabelColor = Color.White,
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    labelColor = DarkOnSurface
+                    labelColor = MaterialTheme.colorScheme.onSurface
                   ),
                   shape = RoundedCornerShape(8.dp),
                   border = FilterChipDefaults.filterChipBorder(
-                    borderColor = DarkOutlineVariant,
+                    borderColor = MaterialTheme.colorScheme.outlineVariant,
                     selectedBorderColor = MaterialTheme.colorScheme.primary,
                     enabled = true,
                     selected = isSelected
@@ -680,7 +700,7 @@ fun DownloaderTab(
           Column(modifier = Modifier.padding(16.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
               Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("PLAYLIST (${items.size} items)", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = DarkOnSurfaceVariant, letterSpacing = 1.sp)
+                Text("PLAYLIST (${items.size} items)", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
                 if (isStillLoading) {
                   Spacer(modifier = Modifier.width(8.dp))
                   CircularProgressIndicator(modifier = Modifier.size(14.dp), color = MaterialTheme.colorScheme.primary, strokeWidth = 2.dp)
@@ -758,7 +778,7 @@ fun DownloaderTab(
                                 },
                                 colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary)
                             )
-                            Text(playlistItem.title, fontSize = 13.sp, color = DarkOnSurface, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            Text(playlistItem.title, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                         }
                     }
                     
@@ -782,7 +802,7 @@ fun DownloaderTab(
                             ) {
                                 CircularProgressIndicator(modifier = Modifier.size(18.dp), color = MaterialTheme.colorScheme.primary, strokeWidth = 2.dp)
                                 Spacer(modifier = Modifier.width(12.dp))
-                                Text("Loading more videos...", fontSize = 13.sp, color = DarkOnSurfaceVariant)
+                                Text("Loading more videos...", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
@@ -803,7 +823,7 @@ fun DownloaderTab(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Active Downloads", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = DarkOnSurface)
+            Text("Active Downloads", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
             TextButton(
                 onClick = { DownloadManager.clearCompleted() },
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
@@ -826,7 +846,7 @@ fun DownloaderTab(
               Text(
                 job.title, 
                 fontSize = 14.sp, 
-                color = if (job.state == DownloadJobState.ERROR) DarkError else MaterialTheme.colorScheme.primary, 
+                color = if (job.state == DownloadJobState.ERROR) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary, 
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -837,21 +857,21 @@ fun DownloaderTab(
               } else if (job.state == DownloadJobState.SUCCESS) {
                   Icon(Icons.Default.CheckCircle, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
               } else {
-                  Icon(Icons.Default.Error, null, tint = DarkError, modifier = Modifier.size(18.dp))
+                  Icon(Icons.Default.Error, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
               }
             }
             Spacer(modifier = Modifier.height(12.dp))
             LinearProgressIndicator(
               progress = { animatedProgress },
               modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)),
-              color = if (job.state == DownloadJobState.ERROR) DarkError else MaterialTheme.colorScheme.primary, 
+              color = if (job.state == DownloadJobState.ERROR) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary, 
               trackColor = MaterialTheme.colorScheme.surfaceVariant,
             )
             if (job.statusMessage.isNotBlank()) {
               Text(
                   if (job.state == DownloadJobState.ERROR) job.error ?: "Error" else job.statusMessage, 
                   fontSize = 11.sp, 
-                  color = if (job.state == DownloadJobState.ERROR) DarkError else DarkOnSurfaceVariant, 
+                  color = if (job.state == DownloadJobState.ERROR) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant, 
                   modifier = Modifier.padding(top = 8.dp), 
                   maxLines = 1, 
                   overflow = TextOverflow.Ellipsis
@@ -867,14 +887,14 @@ fun DownloaderTab(
     if (state is DownloadState.Error) {
       item {
         Card(
-          modifier = Modifier.fillMaxWidth().border(1.dp, DarkError.copy(alpha = 0.4f), RoundedCornerShape(16.dp)),
+          modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.4f), RoundedCornerShape(16.dp)),
           shape = RoundedCornerShape(16.dp),
-          colors = CardDefaults.cardColors(containerColor = DarkErrorContainer.copy(alpha = 0.15f))
+          colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.15f))
         ) {
           Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.ErrorOutline, null, tint = DarkError, modifier = Modifier.size(20.dp))
+            Icon(Icons.Default.ErrorOutline, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
             Spacer(modifier = Modifier.width(12.dp))
-            Text((state as DownloadState.Error).message, color = DarkError, fontSize = 13.sp, modifier = Modifier.weight(1f))
+            Text((state as DownloadState.Error).message, color = MaterialTheme.colorScheme.error, fontSize = 13.sp, modifier = Modifier.weight(1f))
           }
         }
         Spacer(modifier = Modifier.height(16.dp))
@@ -884,7 +904,7 @@ fun DownloaderTab(
     // Footer
     item {
       Spacer(modifier = Modifier.height(24.dp))
-      Text("Supports YouTube, Instagram, Twitter & 1000+ sites", fontSize = 11.sp, color = DarkOutline)
+      Text("Supports YouTube, Instagram, Twitter & 1000+ sites", fontSize = 11.sp, color = MaterialTheme.colorScheme.outline)
       Spacer(modifier = Modifier.height(120.dp)) // Extra padding so it's not hidden by bottom nav
     }
   }
@@ -905,7 +925,7 @@ fun FileManagerTab(
   val mediaItems by viewModel.mediaItems.collectAsState()
   val currentPath by viewModel.currentPath.collectAsState()
   val context = LocalContext.current
-  var selectedFileTab by remember { mutableStateOf(0) }
+  var selectedFileTab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
 
   LaunchedEffect(Unit) {
       kotlinx.coroutines.delay(400) // delay to avoid transition lag
@@ -926,16 +946,16 @@ fun FileManagerTab(
         ) {
           if (currentPath == viewModel.rootDir.absolutePath) {
               IconButton(onClick = onOpenDrawer, modifier = Modifier.padding(end = 8.dp)) {
-                  Icon(Icons.Default.Menu, contentDescription = "Menu", tint = DarkOnSurface)
+                  Icon(Icons.Default.Menu, contentDescription = "Menu", tint = MaterialTheme.colorScheme.onSurface)
               }
           } else {
               IconButton(onClick = { viewModel.navigateUp() }, modifier = Modifier.padding(end = 8.dp)) {
-                  Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = DarkOnSurface)
+                  Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onSurface)
               }
           }
           Column(modifier = Modifier.weight(1f)) {
-            Text(if (currentPath == viewModel.rootDir.absolutePath) "Internal Storage" else File(currentPath).name, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = DarkOnSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (currentPath == viewModel.rootDir.absolutePath) "Root folder" else "Folder", fontSize = 12.sp, color = DarkOnSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+            Text(if (currentPath == viewModel.rootDir.absolutePath) "Internal Storage" else File(currentPath).name, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (currentPath == viewModel.rootDir.absolutePath) "Root folder" else "Folder", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
           }
           IconButton(onClick = { viewModel.loadFiles() }) {
             Icon(Icons.Default.Refresh, "Refresh", tint = MaterialTheme.colorScheme.primary)
@@ -949,11 +969,11 @@ fun FileManagerTab(
           verticalAlignment = Alignment.CenterVertically
         ) {
           IconButton(onClick = onOpenDrawer, modifier = Modifier.padding(end = 8.dp)) {
-              Icon(Icons.Default.Menu, contentDescription = "Menu", tint = DarkOnSurface)
+              Icon(Icons.Default.Menu, contentDescription = "Menu", tint = MaterialTheme.colorScheme.onSurface)
           }
           Column(modifier = Modifier.weight(1f)) {
-            Text("All Media", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = DarkOnSurface)
-            Text("Videos and Music", fontSize = 12.sp, color = DarkOnSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+            Text("All Media", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+            Text("Videos and Music", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
           }
           IconButton(onClick = { viewModel.loadAllMedia() }) {
             Icon(Icons.Default.Refresh, "Refresh", tint = MaterialTheme.colorScheme.primary)
@@ -964,7 +984,7 @@ fun FileManagerTab(
 
     TabRow(
         selectedTabIndex = selectedFileTab,
-        containerColor = DarkBackground,
+        containerColor = MaterialTheme.colorScheme.background,
         contentColor = MaterialTheme.colorScheme.primary,
         indicator = { tabPositions ->
             TabRowDefaults.SecondaryIndicator(
@@ -976,25 +996,25 @@ fun FileManagerTab(
         Tab(
             selected = selectedFileTab == 0,
             onClick = { selectedFileTab = 0 },
-            text = { Text("Folders", color = if (selectedFileTab == 0) MaterialTheme.colorScheme.primary else DarkOnSurfaceVariant, fontWeight = if (selectedFileTab == 0) FontWeight.Bold else FontWeight.Normal) }
+            text = { Text("Folders", color = if (selectedFileTab == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = if (selectedFileTab == 0) FontWeight.Bold else FontWeight.Normal) }
         )
         Tab(
             selected = selectedFileTab == 1,
             onClick = { selectedFileTab = 1 },
-            text = { Text("Media", color = if (selectedFileTab == 1) MaterialTheme.colorScheme.primary else DarkOnSurfaceVariant, fontWeight = if (selectedFileTab == 1) FontWeight.Bold else FontWeight.Normal) }
+            text = { Text("Media", color = if (selectedFileTab == 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = if (selectedFileTab == 1) FontWeight.Bold else FontWeight.Normal) }
         )
     }
 
-    HorizontalDivider(color = DarkOutlineVariant.copy(alpha = 0.5f), thickness = 0.5.dp)
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), thickness = 0.5.dp)
 
     if (selectedFileTab == 0) {
         if (files.isEmpty()) {
           Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-              Icon(Icons.Outlined.FolderOpen, null, modifier = Modifier.size(64.dp), tint = DarkOutline)
+              Icon(Icons.Outlined.FolderOpen, null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.outline)
               Spacer(modifier = Modifier.height(16.dp))
-              Text("Empty Folder", fontSize = 16.sp, color = DarkOnSurfaceVariant, fontWeight = FontWeight.Medium)
-              Text("No files found here", fontSize = 13.sp, color = DarkOutline, modifier = Modifier.padding(top = 4.dp))
+              Text("Empty Folder", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Medium)
+              Text("No files found here", fontSize = 13.sp, color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(top = 4.dp))
             }
           }
         } else {
@@ -1033,9 +1053,9 @@ fun FileManagerTab(
         if (mediaItems.isEmpty()) {
           Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-              Icon(Icons.Default.OndemandVideo, null, modifier = Modifier.size(64.dp), tint = DarkOutline)
+              Icon(Icons.Default.OndemandVideo, null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.outline)
               Spacer(modifier = Modifier.height(16.dp))
-              Text("No Media", fontSize = 16.sp, color = DarkOnSurfaceVariant, fontWeight = FontWeight.Medium)
+              Text("No Media", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Medium)
             }
           }
         } else {
@@ -1115,10 +1135,10 @@ fun FileItem(
       }
       Spacer(modifier = Modifier.width(14.dp))
       Column(modifier = Modifier.weight(1f)) {
-        Text(name, fontWeight = FontWeight.Medium, color = DarkOnSurface, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(name, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (!isDirectory) {
             Spacer(modifier = Modifier.height(2.dp))
-            Text(size, fontSize = 12.sp, color = DarkOnSurfaceVariant)
+            Text(size, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
       }
       
@@ -1134,15 +1154,15 @@ fun FileItem(
       if (isMedia) {
           Box {
               IconButton(onClick = { showMenu = true }) {
-                  Icon(Icons.Default.MoreVert, contentDescription = "Options", tint = DarkOnSurfaceVariant)
+                  Icon(Icons.Default.MoreVert, contentDescription = "Options", tint = MaterialTheme.colorScheme.onSurfaceVariant)
               }
               DropdownMenu(
                   expanded = showMenu,
                   onDismissRequest = { showMenu = false },
-                  modifier = Modifier.background(DarkSurfaceContainerHigh)
+                  modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
               ) {
                   DropdownMenuItem(
-                      text = { Text("Share", color = DarkOnSurface) },
+                      text = { Text("Share", color = MaterialTheme.colorScheme.onSurface) },
                       onClick = {
                         showMenu = false
                         val shareIntent = Intent(Intent.ACTION_SEND).apply {
@@ -1153,12 +1173,12 @@ fun FileItem(
                         }
                         context.startActivity(Intent.createChooser(shareIntent, "Share Media"))
                       },
-                      leadingIcon = { Icon(Icons.Default.Share, null, tint = DarkOnSurfaceVariant) }
+                      leadingIcon = { Icon(Icons.Default.Share, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                   )
                   DropdownMenuItem(
-                      text = { Text("Delete", color = DarkError) },
+                      text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
                       onClick = { showMenu = false; showDeleteDialog = true },
-                      leadingIcon = { Icon(Icons.Default.Delete, null, tint = DarkError) }
+                      leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) }
                   )
               }
           }
@@ -1213,13 +1233,13 @@ fun BrowserTab(
                 // Top Bar with Hamburger
                 Row(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onOpenDrawer) {
-                        Icon(Icons.Default.Menu, contentDescription = "Menu", tint = DarkOnSurface)
+                        Icon(Icons.Default.Menu, contentDescription = "Menu", tint = MaterialTheme.colorScheme.onSurface)
                     }
                     Spacer(modifier = Modifier.weight(1f))
                 }
                 Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-                    Text("Media Hub", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = DarkOnSurface)
-                    Text("Select a site or add your own", fontSize = 14.sp, color = DarkOnSurfaceVariant, modifier = Modifier.padding(bottom = 24.dp))
+                    Text("Media Hub", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("Select a site or add your own", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 24.dp))
                 
                 val defaultSites = listOf(
                     "YouTube" to "https://m.youtube.com",
@@ -1250,19 +1270,19 @@ fun BrowserTab(
             Column(modifier = Modifier.fillMaxSize()) {
                 // Top Bar
                 Row(
-                    modifier = Modifier.fillMaxWidth().background(DarkSurfaceContainer).padding(8.dp),
+                    modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = { 
                         currentUrl = null
                         webView?.loadUrl("about:blank") 
                     }) {
-                        Icon(Icons.Default.Home, contentDescription = "Home", tint = DarkOnSurface)
+                        Icon(Icons.Default.Home, contentDescription = "Home", tint = MaterialTheme.colorScheme.onSurface)
                     }
                     Text(
                         text = webView?.url ?: currentUrl ?: "",
                         fontSize = 12.sp,
-                        color = DarkOnSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
@@ -1345,7 +1365,7 @@ fun BrowserTab(
             ModalBottomSheet(
                 onDismissRequest = { showBottomSheet = false },
                 sheetState = bottomSheetState,
-                containerColor = DarkBackground
+                containerColor = MaterialTheme.colorScheme.background
             ) {
                 // Strip the playlist flag to force single video download if we have a URL
                 val cleanUrl = webView?.url?.let { url ->
@@ -1390,12 +1410,12 @@ fun BrowserTab(
                             shape = RoundedCornerShape(10.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                unfocusedBorderColor = DarkOutlineVariant,
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                                 cursorColor = MaterialTheme.colorScheme.primary,
-                                focusedTextColor = DarkOnSurface,
-                                unfocusedTextColor = DarkOnSurface,
+                                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                                 focusedLabelColor = MaterialTheme.colorScheme.primary,
-                                unfocusedLabelColor = DarkOnSurfaceVariant
+                                unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
                             ),
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -1408,12 +1428,12 @@ fun BrowserTab(
                             shape = RoundedCornerShape(10.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                unfocusedBorderColor = DarkOutlineVariant,
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                                 cursorColor = MaterialTheme.colorScheme.primary,
-                                focusedTextColor = DarkOnSurface,
-                                unfocusedTextColor = DarkOnSurface,
+                                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                                 focusedLabelColor = MaterialTheme.colorScheme.primary,
-                                unfocusedLabelColor = DarkOnSurfaceVariant
+                                unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
                             ),
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -1451,7 +1471,7 @@ fun AppCard(name: String, url: String, isAdd: Boolean = false, onClick: () -> Un
             .clickable { onClick() }
             .border(1.dp, if (isAdd) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else GlassBorder, RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = if (isAdd) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f) else DarkSurfaceContainerHigh)
+        colors = CardDefaults.cardColors(containerColor = if (isAdd) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceContainerHigh)
     ) {
         Column(
             modifier = Modifier.fillMaxSize().padding(8.dp),
@@ -1489,8 +1509,9 @@ fun AppCard(name: String, url: String, isAdd: Boolean = false, onClick: () -> Un
                 }
             }
             Spacer(modifier = Modifier.height(8.dp))
-            Text(name, fontSize = 12.sp, color = DarkOnSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(name, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
+
 

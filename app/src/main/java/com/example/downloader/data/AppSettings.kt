@@ -25,6 +25,8 @@ class AppSettings(private val context: Context) {
         private val DOWNLOAD_HISTORY = stringPreferencesKey("download_history")
         private val PLAYLIST_LIMIT = intPreferencesKey("playlist_limit")
         private val CUSTOM_BOOKMARKS = stringSetPreferencesKey("custom_bookmarks")
+        private val THEME_MODE = stringPreferencesKey("theme_mode")
+        private val MASCOT_AVATAR = stringPreferencesKey("mascot_avatar")
     }
 
     val isAppLockEnabledFlow: Flow<Boolean> = context.dataStore.data.map { it[APP_LOCK_ENABLED] ?: false }
@@ -35,6 +37,8 @@ class AppSettings(private val context: Context) {
     val downloadHistoryFlow: Flow<String> = context.dataStore.data.map { it[DOWNLOAD_HISTORY] ?: "[]" }
     val playlistLimitFlow: Flow<Int> = context.dataStore.data.map { it[PLAYLIST_LIMIT] ?: 25 }
     val customBookmarksFlow: Flow<Set<String>> = context.dataStore.data.map { it[CUSTOM_BOOKMARKS] ?: emptySet() }
+    val themeModeFlow: Flow<String> = context.dataStore.data.map { it[THEME_MODE] ?: "Dark" } // "Dark", "Light", "System"
+    val mascotAvatarFlow: Flow<String> = context.dataStore.data.map { it[MASCOT_AVATAR] ?: "sidebar_mascot" }
 
     suspend fun setAppLockEnabled(enabled: Boolean) {
         context.dataStore.edit { it[APP_LOCK_ENABLED] = enabled }
@@ -58,10 +62,16 @@ class AppSettings(private val context: Context) {
         context.dataStore.edit { it[PLAYLIST_LIMIT] = limit }
     }
     suspend fun addCustomBookmark(bookmark: String) {
-        context.dataStore.edit { prefs ->
-            val current = prefs[CUSTOM_BOOKMARKS] ?: emptySet()
-            prefs[CUSTOM_BOOKMARKS] = current + bookmark
+        context.dataStore.edit { preferences ->
+            val current = preferences[CUSTOM_BOOKMARKS] ?: emptySet()
+            preferences[CUSTOM_BOOKMARKS] = current + bookmark
         }
+    }
+    suspend fun setThemeMode(mode: String) {
+        context.dataStore.edit { it[THEME_MODE] = mode }
+    }
+    suspend fun setMascotAvatar(mascotId: String) {
+        context.dataStore.edit { it[MASCOT_AVATAR] = mascotId }
     }
     suspend fun removeCustomBookmark(bookmark: String) {
         context.dataStore.edit { prefs ->

@@ -42,7 +42,7 @@ fun SettingsTab(onOpenDrawer: () -> Unit = {}) {
     }
     
     Column(modifier = Modifier.fillMaxSize()) {
-        Surface(modifier = Modifier.fillMaxWidth(), color = DarkSurfaceContainer) {
+        Surface(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainer) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -51,11 +51,11 @@ fun SettingsTab(onOpenDrawer: () -> Unit = {}) {
             ) {
                 if (currentPage == SettingsPage.Main) {
                     IconButton(onClick = onOpenDrawer, modifier = Modifier.padding(end = 8.dp)) {
-                        Icon(Icons.Default.Menu, contentDescription = "Menu", tint = DarkOnSurface)
+                        Icon(Icons.Default.Menu, contentDescription = "Menu", tint = MaterialTheme.colorScheme.onSurface)
                     }
                 } else {
                     IconButton(onClick = { currentPage = SettingsPage.Main }, modifier = Modifier.padding(end = 8.dp)) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = DarkOnSurface)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onSurface)
                     }
                 }
                 Column {
@@ -67,16 +67,16 @@ fun SettingsTab(onOpenDrawer: () -> Unit = {}) {
                             SettingsPage.Appearance -> "Appearance"
                             SettingsPage.Downloads -> "Downloads"
                         },
-                        fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = DarkOnSurface
+                        fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface
                     )
                     if (currentPage == SettingsPage.Main) {
-                        Text("App preferences and security", fontSize = 12.sp, color = DarkOnSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+                        Text("App preferences and security", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
                     }
                 }
             }
         }
 
-        HorizontalDivider(color = DarkOutlineVariant.copy(alpha = 0.5f), thickness = 0.5.dp)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), thickness = 0.5.dp)
 
         Box(modifier = Modifier.fillMaxSize()) {
             when (currentPage) {
@@ -129,7 +129,7 @@ fun SettingsCategoryItem(icon: androidx.compose.ui.graphics.vector.ImageVector, 
             .clickable { onClick() }
             .border(1.dp, GlassBorder, RoundedCornerShape(12.dp)),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = DarkSurfaceContainerHigh)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -140,11 +140,11 @@ fun SettingsCategoryItem(icon: androidx.compose.ui.graphics.vector.ImageVector, 
                 Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
                 Spacer(modifier = Modifier.width(16.dp))
                 Column {
-                    Text(title, fontSize = 16.sp, color = DarkOnSurface, fontWeight = FontWeight.Medium)
-                    Text(subtitle, fontSize = 12.sp, color = DarkOnSurfaceVariant)
+                    Text(title, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
+                    Text(subtitle, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = DarkOnSurfaceVariant)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -168,7 +168,7 @@ fun SecuritySettings() {
     Column(modifier = Modifier.padding(20.dp).verticalScroll(rememberScrollState())) {
         Card(
             modifier = Modifier.fillMaxWidth().border(1.dp, GlassBorder, RoundedCornerShape(12.dp)),
-            shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = DarkSurfaceContainerHigh)
+            shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -176,11 +176,11 @@ fun SecuritySettings() {
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(if (isAppLockEnabled) Icons.Default.Lock else Icons.Default.LockOpen, contentDescription = null, tint = if (isAppLockEnabled) MaterialTheme.colorScheme.primary else DarkOnSurfaceVariant, modifier = Modifier.size(24.dp))
+                        Icon(if (isAppLockEnabled) Icons.Default.Lock else Icons.Default.LockOpen, contentDescription = null, tint = if (isAppLockEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
                         Spacer(modifier = Modifier.width(16.dp))
                         Column {
-                            Text("App Lock", fontSize = 16.sp, color = DarkOnSurface, fontWeight = FontWeight.Medium)
-                            Text("Require password to open app", fontSize = 12.sp, color = DarkOnSurfaceVariant)
+                            Text("App Lock", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
+                            Text("Require password to open app", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     Switch(
@@ -191,7 +191,7 @@ fun SecuritySettings() {
                                 else coroutineScope.launch { appSettings.setAppLockEnabled(true) }
                             } else coroutineScope.launch { appSettings.setAppLockEnabled(false) }
                         },
-                        colors = SwitchDefaults.colors(checkedThumbColor = DarkSurface, checkedTrackColor = MaterialTheme.colorScheme.primary, uncheckedThumbColor = DarkOnSurfaceVariant, uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant)
+                        colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colorScheme.surface, checkedTrackColor = MaterialTheme.colorScheme.primary, uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant, uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant)
                     )
                 }
 
@@ -199,8 +199,8 @@ fun SecuritySettings() {
                     Spacer(modifier = Modifier.height(16.dp))
                     OutlinedButton(
                         onClick = { showUpdatePasswordInline = !showUpdatePasswordInline }, modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = if (showUpdatePasswordInline) DarkOnSurfaceVariant else MaterialTheme.colorScheme.primary),
-                        border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(brush = Brush.linearGradient(listOf(if (showUpdatePasswordInline) DarkOutlineVariant else MaterialTheme.colorScheme.primary, if (showUpdatePasswordInline) DarkOutlineVariant else MaterialTheme.colorScheme.secondary)))
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = if (showUpdatePasswordInline) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary),
+                        border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(brush = Brush.linearGradient(listOf(if (showUpdatePasswordInline) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.primary, if (showUpdatePasswordInline) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.secondary)))
                     ) { Text(if (showUpdatePasswordInline) "Cancel" else "Update Password") }
                     
                     if (showUpdatePasswordInline) {
@@ -222,12 +222,12 @@ fun SecuritySettings() {
                                 shape = RoundedCornerShape(10.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                    unfocusedBorderColor = DarkOutlineVariant,
+                                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                                     cursorColor = MaterialTheme.colorScheme.primary,
-                                    focusedTextColor = DarkOnSurface,
-                                    unfocusedTextColor = DarkOnSurface,
+                                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                                     focusedLabelColor = MaterialTheme.colorScheme.primary,
-                                    unfocusedLabelColor = DarkOnSurfaceVariant
+                                    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 ),
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -241,24 +241,24 @@ fun SecuritySettings() {
                                 shape = RoundedCornerShape(10.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                    unfocusedBorderColor = DarkOutlineVariant,
+                                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                                     cursorColor = MaterialTheme.colorScheme.primary,
-                                    focusedTextColor = DarkOnSurface,
-                                    unfocusedTextColor = DarkOnSurface,
+                                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                                     focusedLabelColor = MaterialTheme.colorScheme.primary,
-                                    unfocusedLabelColor = DarkOnSurfaceVariant
+                                    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 ),
                                 modifier = Modifier.fillMaxWidth()
                             )
                             if (updateErrorMsg.isNotEmpty()) {
-                                Text(updateErrorMsg, color = DarkError, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                                Text(updateErrorMsg, color = MaterialTheme.colorScheme.error, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
                             }
                             Spacer(modifier = Modifier.height(12.dp))
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                                 TextButton(
                                     onClick = { showUpdatePasswordInline = false }
                                 ) {
-                                    Text("Cancel", color = DarkOnSurfaceVariant)
+                                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Button(
@@ -276,7 +276,7 @@ fun SecuritySettings() {
                                     },
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.primary,
-                                        contentColor = DarkBackground
+                                        contentColor = MaterialTheme.colorScheme.background
                                     )
                                 ) {
                                     Text("Update", fontWeight = FontWeight.Bold)
@@ -290,17 +290,17 @@ fun SecuritySettings() {
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Fingerprint, contentDescription = null, tint = DarkOnSurfaceVariant, modifier = Modifier.size(24.dp))
+                            Icon(Icons.Default.Fingerprint, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
                             Spacer(modifier = Modifier.width(16.dp))
                             Column {
-                                Text("Biometric Unlock", fontSize = 16.sp, color = DarkOnSurface, fontWeight = FontWeight.Medium)
-                                Text("Use fingerprint or face", fontSize = 12.sp, color = DarkOnSurfaceVariant)
+                                Text("Biometric Unlock", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
+                                Text("Use fingerprint or face", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                         Switch(
                             checked = isBiometricEnabled,
                             onCheckedChange = { checked -> coroutineScope.launch { appSettings.setBiometricEnabled(checked) } },
-                            colors = SwitchDefaults.colors(checkedThumbColor = DarkSurface, checkedTrackColor = MaterialTheme.colorScheme.primary, uncheckedThumbColor = DarkOnSurfaceVariant, uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant)
+                            colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colorScheme.surface, checkedTrackColor = MaterialTheme.colorScheme.primary, uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant, uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant)
                         )
                     }
                 }
@@ -319,7 +319,7 @@ fun NetworkSettings() {
     Column(modifier = Modifier.padding(20.dp).verticalScroll(rememberScrollState())) {
         Card(
             modifier = Modifier.fillMaxWidth().border(1.dp, GlassBorder, RoundedCornerShape(12.dp)),
-            shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = DarkSurfaceContainerHigh)
+            shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -327,17 +327,17 @@ fun NetworkSettings() {
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Wifi, contentDescription = null, tint = DarkOnSurfaceVariant, modifier = Modifier.size(24.dp))
+                        Icon(Icons.Default.Wifi, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
                         Spacer(modifier = Modifier.width(16.dp))
                         Column {
-                            Text("Wi-Fi Only", fontSize = 16.sp, color = DarkOnSurface, fontWeight = FontWeight.Medium)
-                            Text("Pause downloads on cellular data", fontSize = 12.sp, color = DarkOnSurfaceVariant)
+                            Text("Wi-Fi Only", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
+                            Text("Pause downloads on cellular data", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     Switch(
                         checked = isWifiOnly,
                         onCheckedChange = { checked -> coroutineScope.launch { appSettings.setWifiOnly(checked) } },
-                        colors = SwitchDefaults.colors(checkedThumbColor = DarkSurface, checkedTrackColor = MaterialTheme.colorScheme.primary, uncheckedThumbColor = DarkOnSurfaceVariant, uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant)
+                        colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colorScheme.surface, checkedTrackColor = MaterialTheme.colorScheme.primary, uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant, uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant)
                     )
                 }
             }
@@ -351,6 +351,8 @@ fun AppearanceSettings() {
     val appSettings = remember { AppSettings(context) }
     val coroutineScope = rememberCoroutineScope()
     val themeColor by appSettings.themeColorFlow.collectAsState(initial = "Cyan")
+    val themeMode by appSettings.themeModeFlow.collectAsState(initial = "System")
+    val mascotAvatar by appSettings.mascotAvatarFlow.collectAsState(initial = "sidebar_mascot")
 
     Column(
         modifier = Modifier
@@ -365,31 +367,38 @@ fun AppearanceSettings() {
                 .fillMaxWidth()
                 .border(1.dp, GlassBorder, RoundedCornerShape(12.dp)),
             shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(containerColor = DarkSurfaceContainerHigh)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.DarkMode, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Column {
+                        Text("Theme Mode", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
+                        Text("Light, Dark, or System default", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                
+                Spacer(modifier = Modifier.height(16.dp))
+                
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.DarkMode, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column {
-                            Text("Dark Theme (OLED)", fontSize = 16.sp, color = DarkOnSurface, fontWeight = FontWeight.Medium)
-                            Text("Neon velocity dark aesthetic", fontSize = 12.sp, color = DarkOnSurfaceVariant)
+                    listOf("System", "Light", "Dark").forEach { mode ->
+                        val isSelected = themeMode == mode
+                        Button(
+                            onClick = { coroutineScope.launch { appSettings.setThemeMode(mode) } },
+                            modifier = Modifier.weight(1f).height(40.dp),
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        ) {
+                            Text(mode, fontSize = 13.sp, fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal)
                         }
                     }
-                    Switch(
-                        checked = true,
-                        onCheckedChange = { },
-                        enabled = false,
-                        colors = SwitchDefaults.colors(
-                            disabledCheckedThumbColor = DarkSurface,
-                            disabledCheckedTrackColor = MaterialTheme.colorScheme.primary
-                        )
-                    )
                 }
             }
         }
@@ -400,15 +409,15 @@ fun AppearanceSettings() {
                 .fillMaxWidth()
                 .border(1.dp, GlassBorder, RoundedCornerShape(12.dp)),
             shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(containerColor = DarkSurfaceContainerHigh)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Palette, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
                     Spacer(modifier = Modifier.width(16.dp))
                     Column {
-                        Text("Accent Color", fontSize = 16.sp, color = DarkOnSurface, fontWeight = FontWeight.Medium)
-                        Text("Choose your preferred neon highlight color", fontSize = 12.sp, color = DarkOnSurfaceVariant)
+                        Text("Accent Color", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
+                        Text("Choose your preferred neon highlight color", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 
@@ -436,7 +445,7 @@ fun AppearanceSettings() {
                                     .background(color)
                                     .border(
                                         width = if (isSelected) 3.dp else 0.dp,
-                                        color = if (isSelected) DarkOnSurface else Color.Transparent,
+                                        color = if (isSelected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
                                         shape = CircleShape
                                     ),
                                 contentAlignment = Alignment.Center
@@ -445,7 +454,7 @@ fun AppearanceSettings() {
                                     Icon(
                                         Icons.Default.Check,
                                         contentDescription = "Selected",
-                                        tint = DarkBackground,
+                                        tint = MaterialTheme.colorScheme.background,
                                         modifier = Modifier.size(24.dp)
                                     )
                                 }
@@ -455,8 +464,118 @@ fun AppearanceSettings() {
                                 name,
                                 fontSize = 12.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isSelected) MaterialTheme.colorScheme.primary else DarkOnSurfaceVariant
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Mascot Avatar Section
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(1.dp, GlassBorder, RoundedCornerShape(12.dp)),
+            shape = RoundedCornerShape(12.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.AccountCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Column {
+                        Text("Sidebar Mascot", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
+                        Text("Choose your favorite avatar profile", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                
+                Spacer(modifier = Modifier.height(16.dp))
+
+                data class AvatarCategory(val label: String, val items: List<Pair<String, Int>>)
+                
+                val categories = listOf(
+                    AvatarCategory("Original", listOf(
+                        "sidebar_mascot" to com.example.downloader.R.drawable.sidebar_mascot,
+                        "mascot_kawaii" to com.example.downloader.R.drawable.mascot_kawaii
+                    )),
+                    AvatarCategory("One Piece", listOf(
+                        "chibi_luffy" to com.example.downloader.R.drawable.chibi_luffy,
+                        "chibi_zoro" to com.example.downloader.R.drawable.chibi_zoro
+                    )),
+                    AvatarCategory("Naruto", listOf(
+                        "chibi_naruto" to com.example.downloader.R.drawable.chibi_naruto,
+                        "chibi_kakashi" to com.example.downloader.R.drawable.chibi_kakashi
+                    )),
+                    AvatarCategory("Dragon Ball", listOf(
+                        "chibi_goku" to com.example.downloader.R.drawable.chibi_goku,
+                        "chibi_vegeta" to com.example.downloader.R.drawable.chibi_vegeta
+                    )),
+                    AvatarCategory("Genshin Impact", listOf(
+                        "chibi_paimon" to com.example.downloader.R.drawable.chibi_paimon,
+                        "chibi_zhongli" to com.example.downloader.R.drawable.chibi_zhongli
+                    )),
+                    AvatarCategory("Honkai Star Rail", listOf(
+                        "chibi_march7th" to com.example.downloader.R.drawable.chibi_march7th,
+                        "chibi_kafka" to com.example.downloader.R.drawable.chibi_kafka
+                    )),
+                    AvatarCategory("Wuthering Waves", listOf(
+                        "chibi_rover_wuwa" to com.example.downloader.R.drawable.chibi_rover_wuwa
+                    ))
+                )
+
+                categories.forEach { category ->
+                    Text(
+                        category.label,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                        letterSpacing = 1.sp,
+                        modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                    )
+                    
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        category.items.forEach { (id, resId) ->
+                            val isSelected = mascotAvatar == id
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .aspectRatio(1f)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .border(
+                                        width = if (isSelected) 3.dp else 1.dp,
+                                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                                        shape = RoundedCornerShape(14.dp)
+                                    )
+                                    .clickable { coroutineScope.launch { appSettings.setMascotAvatar(id) } }
+                            ) {
+                                androidx.compose.foundation.Image(
+                                    painter = androidx.compose.ui.res.painterResource(id = resId),
+                                    contentDescription = id,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                                )
+                                if (isSelected) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+                                    )
+                                    Icon(
+                                        Icons.Default.CheckCircle,
+                                        contentDescription = "Selected",
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).size(20.dp)
+                                    )
+                                }
+                            }
+                        }
+                        // Fill remaining space if odd number of items
+                        if (category.items.size % 2 != 0 && category.items.size < 3) {
+                            Spacer(modifier = Modifier.weight(1f))
                         }
                     }
                 }
@@ -481,7 +600,7 @@ fun DownloadSettings() {
     Column(modifier = Modifier.padding(20.dp).verticalScroll(rememberScrollState())) {
         Card(
             modifier = Modifier.fillMaxWidth().border(1.dp, GlassBorder, RoundedCornerShape(12.dp)),
-            shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = DarkSurfaceContainerHigh)
+            shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -489,28 +608,28 @@ fun DownloadSettings() {
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Default.PlaylistPlay, contentDescription = null, tint = DarkOnSurfaceVariant, modifier = Modifier.size(24.dp))
+                        Icon(Icons.Default.PlaylistPlay, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
                         Spacer(modifier = Modifier.width(16.dp))
                         Column {
-                            Text("Playlist Fetch Limit", fontSize = 16.sp, color = DarkOnSurface, fontWeight = FontWeight.Medium)
-                            Text("Max videos to fetch", fontSize = 12.sp, color = DarkOnSurfaceVariant)
+                            Text("Playlist Fetch Limit", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
+                            Text("Max videos to fetch", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     Box {
                         TextButton(onClick = { showLimitDropdown = true }) { Text("$playlistLimit", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary) }
                         DropdownMenu(
                             expanded = showLimitDropdown, onDismissRequest = { showLimitDropdown = false },
-                            modifier = Modifier.background(DarkSurfaceContainerHigh)
+                            modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         ) {
                             limitOptions.forEach { option ->
                                 DropdownMenuItem(
-                                    text = { Text("$option videos", color = if (option == playlistLimit) MaterialTheme.colorScheme.primary else DarkOnSurface) },
+                                    text = { Text("$option videos", color = if (option == playlistLimit) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface) },
                                     onClick = { coroutineScope.launch { appSettings.setPlaylistLimit(option) }; showLimitDropdown = false }
                                 )
                             }
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = DarkOutlineVariant.copy(alpha = 0.5f))
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                             DropdownMenuItem(
-                                text = { Text("Custom...", color = if (!limitOptions.contains(playlistLimit)) MaterialTheme.colorScheme.primary else DarkOnSurface) },
+                                text = { Text("Custom...", color = if (!limitOptions.contains(playlistLimit)) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface) },
                                 onClick = { showCustomLimitInline = !showCustomLimitInline; showLimitDropdown = false }
                             )
                         }
@@ -536,22 +655,22 @@ fun DownloadSettings() {
                             shape = RoundedCornerShape(10.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                unfocusedBorderColor = DarkOutlineVariant,
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                                 cursorColor = MaterialTheme.colorScheme.primary,
-                                focusedTextColor = DarkOnSurface,
-                                unfocusedTextColor = DarkOnSurface,
+                                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                                 focusedLabelColor = MaterialTheme.colorScheme.primary,
-                                unfocusedLabelColor = DarkOnSurfaceVariant
+                                unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
                             ),
                             modifier = Modifier.fillMaxWidth()
                         )
                         if (errorMsg.isNotEmpty()) {
-                            Text(errorMsg, color = DarkError, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                            Text(errorMsg, color = MaterialTheme.colorScheme.error, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
                         }
                         Spacer(modifier = Modifier.height(12.dp))
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(onClick = { showCustomLimitInline = false }) {
-                                Text("Cancel", color = DarkOnSurfaceVariant)
+                                Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Spacer(modifier = Modifier.width(8.dp))
                             Button(
@@ -562,7 +681,7 @@ fun DownloadSettings() {
                                 },
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = DarkBackground
+                                    contentColor = MaterialTheme.colorScheme.background
                                 )
                             ) {
                                 Text("Save", fontWeight = FontWeight.Bold)
@@ -574,3 +693,4 @@ fun DownloadSettings() {
         }
     }
 }
+

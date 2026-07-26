@@ -78,8 +78,15 @@ class MainActivity : FragmentActivity() {
       val context = LocalContext.current
       val appSettings = remember { com.example.downloader.data.AppSettings(context) }
       val themeColor by appSettings.themeColorFlow.collectAsState(initial = "Cyan")
+      val themeMode by appSettings.themeModeFlow.collectAsState(initial = "System")
+      
+      val isDarkTheme = when (themeMode) {
+          "Light" -> false
+          "Dark" -> true
+          else -> androidx.compose.foundation.isSystemInDarkTheme()
+      }
 
-      DownloaderTheme(themeColor = themeColor) {
+      DownloaderTheme(themeColor = themeColor, isDarkTheme = isDarkTheme) {
         Surface(
           modifier = Modifier.fillMaxSize(),
           color = MaterialTheme.colorScheme.background

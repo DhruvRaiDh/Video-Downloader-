@@ -46,13 +46,13 @@ fun NeonAlertDialog(
     if (!visible) return
 
     val accentColor = when (type) {
-        NeonDialogType.DANGER -> DarkError
+        NeonDialogType.DANGER -> MaterialTheme.colorScheme.error
         NeonDialogType.INFO -> MaterialTheme.colorScheme.primary
         NeonDialogType.INPUT -> MaterialTheme.colorScheme.primary
     }
 
     val confirmContainerColor = when (type) {
-        NeonDialogType.DANGER -> DarkError
+        NeonDialogType.DANGER -> MaterialTheme.colorScheme.error
         else -> MaterialTheme.colorScheme.primary
     }
 
@@ -86,7 +86,7 @@ fun NeonAlertDialog(
                         shape = RoundedCornerShape(20.dp)
                     ),
                 shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkSurfaceContainerHigh)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
             ) {
                 Column(
                     modifier = Modifier
@@ -119,7 +119,7 @@ fun NeonAlertDialog(
                         text = title,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = DarkOnSurface,
+                        color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center
                     )
 
@@ -130,7 +130,7 @@ fun NeonAlertDialog(
                         Text(
                             text = message,
                             fontSize = 14.sp,
-                            color = DarkOnSurfaceVariant,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                             lineHeight = 20.sp
                         )
@@ -153,8 +153,8 @@ fun NeonAlertDialog(
                                 onClick = onDismiss,
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(12.dp),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, DarkOutlineVariant),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = DarkOnSurfaceVariant)
+                                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
                             ) {
                                 Text(dismissText, fontWeight = FontWeight.SemiBold)
                             }
@@ -166,7 +166,7 @@ fun NeonAlertDialog(
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = confirmContainerColor,
-                                contentColor = if (type == NeonDialogType.DANGER) Color.White else DarkBackground
+                                contentColor = if (type == NeonDialogType.DANGER) Color.White else MaterialTheme.colorScheme.background
                             )
                         ) {
                             Text(confirmText, fontWeight = FontWeight.Bold)
@@ -177,3 +177,4 @@ fun NeonAlertDialog(
         }
     }
 }
+
