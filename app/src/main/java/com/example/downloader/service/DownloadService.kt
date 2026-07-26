@@ -73,9 +73,10 @@ class DownloadService : Service() {
                 }
             }
 
+            val subFolder = if (job.isAudio) "Audio" else "Video"
             val downloadDir = File(
                 Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                "DownloaderApp"
+                "DownloaderApp/$subFolder"
             )
             if (!downloadDir.exists()) downloadDir.mkdirs()
 
@@ -91,7 +92,8 @@ class DownloadService : Service() {
             }
 
             if (job.isAudio) {
-                request.addOption("-f", "bestaudio/best")
+                // Try best audio only, fallback to extracting from best video
+                request.addOption("-f", "bestaudio/bestvideo+bestaudio/best")
                 request.addOption("-x")
                 request.addOption("--audio-format", "mp3")
             } else if (job.isPlaylist) {

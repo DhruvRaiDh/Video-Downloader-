@@ -31,12 +31,16 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.graphics.asImageBitmap
 import kotlin.math.roundToInt
 import com.example.downloader.theme.*
 import android.content.Intent
@@ -439,6 +443,7 @@ fun DownloaderTab(
   var urlText by remember { mutableStateOf(sharedUrl ?: "") }
   var selectedFormat by remember { mutableStateOf<FormatOption?>(null) }
   var isPlaylist by remember { mutableStateOf(false) }
+  var isAudioOnly by remember { mutableStateOf(false) }
   val selectedPlaylistItems = remember { androidx.compose.runtime.mutableStateListOf<String>() }
   var playlistLimit by remember { mutableStateOf(10) }
 
@@ -543,6 +548,15 @@ fun DownloaderTab(
                   colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary, uncheckedColor = MaterialTheme.colorScheme.outlineVariant)
               )
               Text("Download as Playlist", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+              
+              Spacer(modifier = Modifier.width(16.dp))
+              
+              Checkbox(
+                  checked = isAudioOnly, 
+                  onCheckedChange = { isAudioOnly = it }, 
+                  colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary, uncheckedColor = MaterialTheme.colorScheme.outlineVariant)
+              )
+              Text("Audio Only", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
           }
 
           Spacer(modifier = Modifier.height(4.dp))
@@ -660,7 +674,7 @@ fun DownloaderTab(
             Button(
               onClick = {
                 val fmt = selectedFormat ?: info.formats.first()
-                val isAudio = fmt.label.contains("Audio", ignoreCase = true)
+                val isAudio = isAudioOnly || fmt.label.contains("Audio", ignoreCase = true)
                 viewModel.download(fmt.formatId, isAudio, isPlaylist)
               },
               modifier = Modifier.fillMaxWidth().height(48.dp),
@@ -1128,10 +1142,7 @@ fun FileItem(
         modifier = Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.15f)),
         contentAlignment = Alignment.Center
       ) {
-        Icon(
-          if (isDirectory) Icons.Default.Folder else if (name.endsWith(".mp3") || name.endsWith(".m4a") || name.endsWith(".opus")) Icons.Default.MusicNote else Icons.Default.OndemandVideo,
-          null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp)
-        )
+        MediaThumbnail(path = path, isDirectory = isDirectory, name = name)
       }
       Spacer(modifier = Modifier.width(14.dp))
       Column(modifier = Modifier.weight(1f)) {
@@ -1511,6 +1522,60 @@ fun AppCard(name: String, url: String, isAdd: Boolean = false, onClick: () -> Un
             Spacer(modifier = Modifier.height(8.dp))
             Text(name, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+    }
+}
+
+@Composable
+fun MediaThumbnail(path: String, isDirectory: Boolean, name: String) {
+    if (isDirectory) {
+        Icon(Icons.Default.Folder, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+        return
+    }
+
+    val context = LocalContext.current
+    val isAudio = name.endsWith(".mp3", true) || name.endsWith(".m4a", true) || name.endsWith(".opus", true)
+
+    if (isAudio) {
+        var albumArt by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
+        LaunchedEffect(path) {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                try {
+                    val retriever = android.media.MediaMetadataRetriever()
+                    retriever.setDataSource(path)
+                    val art = retriever.embeddedPicture
+                    if (art != null) {
+                        albumArt = android.graphics.BitmapFactory.decodeByteArray(art, 0, art.size)
+                    }
+                    retriever.release()
+                } catch (e: Exception) { }
+            }
+        }
+
+        if (albumArt != null) {
+            androidx.compose.foundation.Image(
+                bitmap = albumArt!!.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            Icon(Icons.Default.MusicNote, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+        }
+    } else {
+        val imageLoader = remember(context) {
+            coil.ImageLoader.Builder(context)
+                .components {
+                    add(coil.decode.VideoFrameDecoder.Factory())
+                }
+                .build()
+        }
+        coil.compose.AsyncImage(
+            model = java.io.File(path),
+            contentDescription = null,
+            imageLoader = imageLoader,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
     }
 }
 
