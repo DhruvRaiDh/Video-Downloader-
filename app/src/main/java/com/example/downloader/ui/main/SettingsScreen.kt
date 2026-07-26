@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.sp
 import androidx.activity.compose.BackHandler
 import com.example.downloader.data.AppSettings
 import com.example.downloader.theme.*
+import com.example.downloader.ui.components.NeonAlertDialog
+import com.example.downloader.ui.components.NeonDialogType
 import kotlinx.coroutines.launch
 
 enum class SettingsPage { Main, Security, Network, Appearance, Downloads }
@@ -473,6 +475,23 @@ fun AppearanceSettings() {
         }
 
         // Mascot Avatar Section
+        var showAvatarDialog by remember { mutableStateOf(false) }
+        val mascotResId = when (mascotAvatar) {
+            "mascot_kawaii" -> com.example.downloader.R.drawable.mascot_kawaii
+            "chibi_luffy" -> com.example.downloader.R.drawable.chibi_luffy
+            "chibi_zoro" -> com.example.downloader.R.drawable.chibi_zoro
+            "chibi_naruto" -> com.example.downloader.R.drawable.chibi_naruto
+            "chibi_kakashi" -> com.example.downloader.R.drawable.chibi_kakashi
+            "chibi_goku" -> com.example.downloader.R.drawable.chibi_goku
+            "chibi_vegeta" -> com.example.downloader.R.drawable.chibi_vegeta
+            "chibi_paimon" -> com.example.downloader.R.drawable.chibi_paimon
+            "chibi_zhongli" -> com.example.downloader.R.drawable.chibi_zhongli
+            "chibi_march7th" -> com.example.downloader.R.drawable.chibi_march7th
+            "chibi_kafka" -> com.example.downloader.R.drawable.chibi_kafka
+            "chibi_rover_wuwa" -> com.example.downloader.R.drawable.chibi_rover_wuwa
+            else -> com.example.downloader.R.drawable.sidebar_mascot
+        }
+
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -480,107 +499,203 @@ fun AppearanceSettings() {
             shape = RoundedCornerShape(12.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { showAvatarDialog = true }
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.AccountCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .border(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.primary,
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                    ) {
+                        androidx.compose.foundation.Image(
+                            painter = androidx.compose.ui.res.painterResource(id = mascotResId),
+                            contentDescription = "Selected Mascot",
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                        )
+                    }
                     Spacer(modifier = Modifier.width(16.dp))
                     Column {
                         Text("Sidebar Mascot", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
-                        Text("Choose your favorite avatar profile", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Tap to change avatar", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                
-                Spacer(modifier = Modifier.height(16.dp))
-
-                data class AvatarCategory(val label: String, val items: List<Pair<String, Int>>)
-                
-                val categories = listOf(
-                    AvatarCategory("Original", listOf(
-                        "sidebar_mascot" to com.example.downloader.R.drawable.sidebar_mascot,
-                        "mascot_kawaii" to com.example.downloader.R.drawable.mascot_kawaii
-                    )),
-                    AvatarCategory("One Piece", listOf(
-                        "chibi_luffy" to com.example.downloader.R.drawable.chibi_luffy,
-                        "chibi_zoro" to com.example.downloader.R.drawable.chibi_zoro
-                    )),
-                    AvatarCategory("Naruto", listOf(
-                        "chibi_naruto" to com.example.downloader.R.drawable.chibi_naruto,
-                        "chibi_kakashi" to com.example.downloader.R.drawable.chibi_kakashi
-                    )),
-                    AvatarCategory("Dragon Ball", listOf(
-                        "chibi_goku" to com.example.downloader.R.drawable.chibi_goku,
-                        "chibi_vegeta" to com.example.downloader.R.drawable.chibi_vegeta
-                    )),
-                    AvatarCategory("Genshin Impact", listOf(
-                        "chibi_paimon" to com.example.downloader.R.drawable.chibi_paimon,
-                        "chibi_zhongli" to com.example.downloader.R.drawable.chibi_zhongli
-                    )),
-                    AvatarCategory("Honkai Star Rail", listOf(
-                        "chibi_march7th" to com.example.downloader.R.drawable.chibi_march7th,
-                        "chibi_kafka" to com.example.downloader.R.drawable.chibi_kafka
-                    )),
-                    AvatarCategory("Wuthering Waves", listOf(
-                        "chibi_rover_wuwa" to com.example.downloader.R.drawable.chibi_rover_wuwa
-                    ))
-                )
-
-                categories.forEach { category ->
-                    Text(
-                        category.label,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
-                        letterSpacing = 1.sp,
-                        modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
-                    )
-                    
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                Icon(Icons.Default.ChevronRight, contentDescription = "Change", tint = MaterialTheme.colorScheme.primary)
+            }
+        }
+        
+        NeonAlertDialog(
+            visible = showAvatarDialog,
+            onDismiss = { showAvatarDialog = false },
+            title = "Select Avatar",
+            type = NeonDialogType.INFO,
+            onConfirm = { showAvatarDialog = false },
+            confirmText = "Done",
+            showDismissButton = false,
+            content = {
+                Column(modifier = Modifier.fillMaxWidth().heightIn(max = 400.dp)) {
+                    // ── Header Preview exactly matching sidebar ──
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                androidx.compose.ui.graphics.Brush.verticalGradient(
+                                    colors = listOf(
+                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.08f),
+                                        Color.Transparent
+                                    )
+                                )
+                            )
+                            .padding(bottom = 16.dp)
                     ) {
-                        category.items.forEach { (id, resId) ->
-                            val isSelected = mascotAvatar == id
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .aspectRatio(1f)
+                                    .size(52.dp)
                                     .clip(RoundedCornerShape(14.dp))
                                     .border(
-                                        width = if (isSelected) 3.dp else 1.dp,
-                                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                                        width = 2.dp,
+                                        brush = androidx.compose.ui.graphics.Brush.linearGradient(
+                                            colors = listOf(
+                                                MaterialTheme.colorScheme.primary,
+                                                MaterialTheme.colorScheme.secondary
+                                            )
+                                        ),
                                         shape = RoundedCornerShape(14.dp)
                                     )
-                                    .clickable { coroutineScope.launch { appSettings.setMascotAvatar(id) } }
                             ) {
                                 androidx.compose.foundation.Image(
-                                    painter = androidx.compose.ui.res.painterResource(id = resId),
-                                    contentDescription = id,
+                                    painter = androidx.compose.ui.res.painterResource(id = mascotResId),
+                                    contentDescription = "NeonLoad Mascot",
                                     modifier = Modifier.fillMaxSize(),
                                     contentScale = androidx.compose.ui.layout.ContentScale.Crop
                                 )
-                                if (isSelected) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
-                                    )
-                                    Icon(
-                                        Icons.Default.CheckCircle,
-                                        contentDescription = "Selected",
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).size(20.dp)
-                                    )
-                                }
+                            }
+                            Spacer(Modifier.width(14.dp))
+                            Column {
+                                Text(
+                                    "NeonLoad",
+                                    fontSize = 22.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    letterSpacing = (-0.5).sp
+                                )
+                                Text(
+                                    "Media Downloader",
+                                    fontSize = 12.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    letterSpacing = 0.5.sp
+                                )
                             }
                         }
-                        // Fill remaining space if odd number of items
-                        if (category.items.size % 2 != 0 && category.items.size < 3) {
-                            Spacer(modifier = Modifier.weight(1f))
+                    }
+                    
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), thickness = 1.dp)
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                        data class AvatarCategory(val label: String, val items: List<Pair<String, Int>>)
+                        
+                        val categories = listOf(
+                            AvatarCategory("Original", listOf(
+                                "sidebar_mascot" to com.example.downloader.R.drawable.sidebar_mascot,
+                                "mascot_kawaii" to com.example.downloader.R.drawable.mascot_kawaii
+                            )),
+                            AvatarCategory("One Piece", listOf(
+                                "chibi_luffy" to com.example.downloader.R.drawable.chibi_luffy,
+                                "chibi_zoro" to com.example.downloader.R.drawable.chibi_zoro
+                            )),
+                            AvatarCategory("Naruto", listOf(
+                                "chibi_naruto" to com.example.downloader.R.drawable.chibi_naruto,
+                                "chibi_kakashi" to com.example.downloader.R.drawable.chibi_kakashi
+                            )),
+                            AvatarCategory("Dragon Ball", listOf(
+                                "chibi_goku" to com.example.downloader.R.drawable.chibi_goku,
+                                "chibi_vegeta" to com.example.downloader.R.drawable.chibi_vegeta
+                            )),
+                            AvatarCategory("Genshin Impact", listOf(
+                                "chibi_paimon" to com.example.downloader.R.drawable.chibi_paimon,
+                                "chibi_zhongli" to com.example.downloader.R.drawable.chibi_zhongli
+                            )),
+                            AvatarCategory("Honkai Star Rail", listOf(
+                                "chibi_march7th" to com.example.downloader.R.drawable.chibi_march7th,
+                                "chibi_kafka" to com.example.downloader.R.drawable.chibi_kafka
+                            )),
+                            AvatarCategory("Wuthering Waves", listOf(
+                                "chibi_rover_wuwa" to com.example.downloader.R.drawable.chibi_rover_wuwa
+                            ))
+                        )
+
+                        categories.forEach { category ->
+                            Text(
+                                category.label,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                                letterSpacing = 1.sp,
+                                modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                            )
+                            
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                category.items.forEach { (id, resId) ->
+                                    val isSelected = mascotAvatar == id
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .aspectRatio(1f)
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .border(
+                                                width = if (isSelected) 3.dp else 1.dp,
+                                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                                                shape = RoundedCornerShape(14.dp)
+                                            )
+                                            .clickable { coroutineScope.launch { appSettings.setMascotAvatar(id) } }
+                                    ) {
+                                        androidx.compose.foundation.Image(
+                                            painter = androidx.compose.ui.res.painterResource(id = resId),
+                                            contentDescription = id,
+                                            modifier = Modifier.fillMaxSize(),
+                                            contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                                        )
+                                        if (isSelected) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+                                            )
+                                            Icon(
+                                                Icons.Default.CheckCircle,
+                                                contentDescription = "Selected",
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).size(20.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                                // Fill remaining space if odd number of items
+                                if (category.items.size % 2 != 0 && category.items.size < 3) {
+                                    Spacer(modifier = Modifier.weight(1f))
+                                }
+                            }
                         }
                     }
                 }
             }
-        }
+        )
     }
 }
 
