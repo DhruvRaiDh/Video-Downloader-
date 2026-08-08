@@ -90,6 +90,10 @@ class DownloaderViewModel(application: Application) : AndroidViewModel(applicati
                 request.addOption("--dump-json")
                 request.addOption("--no-download")
                 
+                if (trimmed.contains("instagram.com")) {
+                    request.addOption("--add-header", "Referer:https://www.instagram.com/")
+                }
+                
                 if (isPlaylist) {
                     val isMix = trimmed.contains("list=RD") || trimmed.contains("start_radio=")
                     
@@ -124,22 +128,24 @@ class DownloaderViewModel(application: Application) : AndroidViewModel(applicati
                 // Parse formats
                 val formats = mutableListOf<FormatOption>()
                 
-                // Always offer "Best" as default
-                formats.add(FormatOption("best", "Best Quality", "mp4", null))
-                
                 // Try to extract specific resolutions from the JSON
                 val heightPattern = Regex("\"height\":\\s*(\\d+)")
                 val heights = heightPattern.findAll(output).map { it.groupValues[1].toInt() }.toSet().sortedDescending()
                 
-                for (h in heights) {
-                    if (h >= 360) {
-                        val label = "${h}p"
-                        formats.add(FormatOption("bestvideo[height<=$h]+bestaudio/best[height<=$h]", label, "mp4", null))
+                if (heights.isNotEmpty()) {
+                    // Always offer "Best" as default if video is present
+                    formats.add(FormatOption("best", "Best Quality", "mp4", null))
+                    
+                    for (h in heights) {
+                        if (h >= 360) {
+                            val label = "${h}p"
+                            formats.add(FormatOption("bestvideo[height<=$h]+bestaudio/best[height<=$h]", label, "mp4", null))
+                        }
                     }
                 }
                 
-                // Audio only option
-                formats.add(FormatOption("bestaudio", "Audio Only (MP3)", "mp3", null))
+                // Audio only option (always available, and defaults to this if no video streams exist)
+                formats.add(FormatOption("ba/b", "Audio Only (MP3)", "mp3", null))
 
                 _state.value = DownloadState.InfoReady(
                     VideoInfoData(
@@ -239,6 +245,10 @@ class DownloaderViewModel(application: Application) : AndroidViewModel(applicati
                 val request = YoutubeDLRequest(url)
                 request.addOption("--dump-json")
                 request.addOption("--no-download")
+                
+                if (url.contains("instagram.com")) {
+                    request.addOption("--add-header", "Referer:https://www.instagram.com/")
+                }
                 request.addOption("--flat-playlist")
                 request.addOption("--playlist-end", limit.toString())
 

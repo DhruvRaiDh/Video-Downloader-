@@ -91,9 +91,13 @@ class DownloadService : Service() {
                 request.addOption("--no-playlist")
             }
 
+            if (job.url.contains("instagram.com")) {
+                request.addOption("--add-header", "Referer:https://www.instagram.com/")
+            }
+
             if (job.isAudio) {
-                // Try best audio only, fallback to extracting from best video
-                request.addOption("-f", "bestaudio/bestvideo+bestaudio/best")
+                // Try best audio only, fallback to extracting from generic best
+                request.addOption("-f", "ba/bestaudio/b/best")
                 request.addOption("-x")
                 request.addOption("--audio-format", "mp3")
             } else if (job.isPlaylist) {

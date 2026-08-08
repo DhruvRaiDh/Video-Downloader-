@@ -516,7 +516,7 @@ fun DownloaderTab(
                     viewModel.reset()
                 }
             },
-            placeholder = { Text("https://youtube.com/watch?v=...", color = MaterialTheme.colorScheme.outline) },
+            placeholder = { Text("https://youtube.com/watch?v=", color = MaterialTheme.colorScheme.outline) },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             enabled = state !is DownloadState.FetchingInfo,
@@ -1218,6 +1218,7 @@ fun BrowserTab(
     var canGoBack by remember { mutableStateOf(false) }
     var showBottomSheet by remember { mutableStateOf(false) }
     var showAddBookmarkDialog by remember { mutableStateOf(false) }
+    var showDeleteBookmarkDialog by remember { mutableStateOf<String?>(null) }
     
     // Fullscreen video state
     var fullScreenView by remember { mutableStateOf<android.view.View?>(null) }
@@ -1258,9 +1259,9 @@ fun BrowserTab(
                     "Facebook" to "https://m.facebook.com",
                     "Twitter / X" to "https://twitter.com"
                 )
-                val allSites = defaultSites + customBookmarks.map { 
+                val allSites = defaultSites.map { Triple(it.first, it.second, null as String?) } + customBookmarks.map { 
                     val parts = it.split("|", limit = 2)
-                    if (parts.size == 2) parts[0] to parts[1] else "Custom" to it 
+                    Triple(if (parts.size == 2) parts[0] else "Custom", if (parts.size == 2) parts[1] else it, it) 
                 }
 
                 LazyVerticalGrid(
@@ -1268,8 +1269,17 @@ fun BrowserTab(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    gridItems(allSites) { site ->
-                        AppCard(name = site.first, url = site.second, onClick = { currentUrl = site.second })
+                    items(allSites) { site ->
+                        AppCard(
+                            name = site.first, 
+                            url = site.second, 
+                            onClick = { currentUrl = site.second },
+                            onLongClick = {
+                                if (site.third != null) {
+                                    showDeleteBookmarkDialog = site.third
+                                }
+                            }
+                        )
                     }
                     item {
                         AppCard(name = "Add Custom", url = "", isAdd = true, onClick = { showAddBookmarkDialog = true })
@@ -1394,11 +1404,11 @@ fun BrowserTab(
         // Add Bookmark Dialog
         if (showAddBookmarkDialog) {
             var newName by remember { mutableStateOf("") }
-            var newUrl by remember { mutableStateOf("https://") }
+            var newUrl by remember { mutableStateOf("") }
             NeonAlertDialog(
                 visible = true,
                 onDismiss = { showAddBookmarkDialog = false },
-                type = NeonDialogType.INPUT,
+                type = NeonDialogType.INFO,
                 icon = Icons.Default.Bookmark,
                 title = "Add Custom Site",
                 confirmText = "Save",
@@ -1453,6 +1463,26 @@ fun BrowserTab(
             )
         }
         
+        // Delete Bookmark Dialog
+        if (showDeleteBookmarkDialog != null) {
+            val bookmarkRaw = showDeleteBookmarkDialog!!
+            val name = bookmarkRaw.split("|", limit = 2).getOrElse(0) { "Custom" }
+            NeonAlertDialog(
+                visible = true,
+                onDismiss = { showDeleteBookmarkDialog = null },
+                type = NeonDialogType.DANGER,
+                icon = Icons.Default.Delete,
+                title = "Delete Bookmark",
+                message = "Are you sure you want to delete '$name'?",
+                confirmText = "Delete",
+                dismissText = "Cancel",
+                onConfirm = { 
+                    coroutineScope.launch { appSettings.removeCustomBookmark(bookmarkRaw) }
+                    showDeleteBookmarkDialog = null 
+                }
+            )
+        }
+        
         // Fullscreen Video Overlay
         if (fullScreenView != null) {
             androidx.compose.ui.window.Dialog(
@@ -1475,11 +1505,16 @@ fun BrowserTab(
 }
 
 @Composable
-fun AppCard(name: String, url: String, isAdd: Boolean = false, onClick: () -> Unit) {
+fun AppCard(name: String, url: String, isAdd: Boolean = false, onClick: () -> Unit, onLongClick: () -> Unit = {}) {
     Card(
         modifier = Modifier
             .aspectRatio(1f)
-            .clickable { onClick() }
+            .pointerInput(Unit) {
+                androidx.compose.foundation.gestures.detectTapGestures(
+                    onTap = { onClick() },
+                    onLongPress = { onLongClick() }
+                )
+            }
             .border(1.dp, if (isAdd) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else GlassBorder, RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = if (isAdd) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceContainerHigh)
