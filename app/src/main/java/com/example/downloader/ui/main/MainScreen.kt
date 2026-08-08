@@ -1331,6 +1331,32 @@ fun BrowserTab(
                                     super.doUpdateVisitedHistory(view, url, isReload)
                                     canGoBack = view?.canGoBack() ?: false
                                 }
+                                override fun shouldOverrideUrlLoading(view: WebView?, request: android.webkit.WebResourceRequest?): Boolean {
+                                    val requestUrl = request?.url?.toString() ?: return false
+                                    
+                                    if (requestUrl.startsWith("http://") || requestUrl.startsWith("https://")) {
+                                        return false // Let WebView handle normal web links
+                                    }
+                                    
+                                    // Handle intent:// and other custom schemes
+                                    try {
+                                        val intent = android.content.Intent.parseUri(requestUrl, android.content.Intent.URI_INTENT_SCHEME)
+                                        
+                                        // If the intent has a browser fallback URL, load it instead of failing
+                                        val fallbackUrl = intent.getStringExtra("browser_fallback_url")
+                                        if (fallbackUrl != null) {
+                                            view?.loadUrl(fallbackUrl)
+                                            return true
+                                        }
+                                        
+                                        // Optionally try launching the app if installed
+                                        ctx.startActivity(intent)
+                                        return true
+                                    } catch (e: Exception) {
+                                        // Ignore parsing errors and just swallow the unsupported scheme
+                                        return true 
+                                    }
+                                }
                             }
                             webChromeClient = object : android.webkit.WebChromeClient() {
                                 override fun onShowCustomView(view: android.view.View?, callback: CustomViewCallback?) {

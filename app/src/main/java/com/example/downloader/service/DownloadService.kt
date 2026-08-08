@@ -94,6 +94,9 @@ class DownloadService : Service() {
             if (job.url.contains("instagram.com")) {
                 request.addOption("--add-header", "Referer:https://www.instagram.com/")
             }
+            android.webkit.CookieManager.getInstance().getCookie(job.url)?.let { cookie ->
+                if (cookie.isNotBlank()) request.addOption("--add-header", "Cookie:$cookie")
+            }
 
             if (job.isAudio) {
                 // Try best audio only, fallback to extracting from generic best

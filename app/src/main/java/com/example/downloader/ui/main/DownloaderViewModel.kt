@@ -93,6 +93,9 @@ class DownloaderViewModel(application: Application) : AndroidViewModel(applicati
                 if (trimmed.contains("instagram.com")) {
                     request.addOption("--add-header", "Referer:https://www.instagram.com/")
                 }
+                android.webkit.CookieManager.getInstance().getCookie(trimmed)?.let { cookie ->
+                    if (cookie.isNotBlank()) request.addOption("--add-header", "Cookie:$cookie")
+                }
                 
                 if (isPlaylist) {
                     val isMix = trimmed.contains("list=RD") || trimmed.contains("start_radio=")
@@ -249,6 +252,9 @@ class DownloaderViewModel(application: Application) : AndroidViewModel(applicati
                 if (url.contains("instagram.com")) {
                     request.addOption("--add-header", "Referer:https://www.instagram.com/")
                 }
+                android.webkit.CookieManager.getInstance().getCookie(url)?.let { cookie ->
+                    if (cookie.isNotBlank()) request.addOption("--add-header", "Cookie:$cookie")
+                }
                 request.addOption("--flat-playlist")
                 request.addOption("--playlist-end", limit.toString())
 
@@ -273,6 +279,14 @@ class DownloaderViewModel(application: Application) : AndroidViewModel(applicati
         try {
             val request = YoutubeDLRequest(url)
             request.addOption("--dump-json")
+            request.addOption("--no-download")
+            
+            if (url.contains("instagram.com")) {
+                request.addOption("--add-header", "Referer:https://www.instagram.com/")
+            }
+            android.webkit.CookieManager.getInstance().getCookie(url)?.let { cookie ->
+                if (cookie.isNotBlank()) request.addOption("--add-header", "Cookie:$cookie")
+            }
             request.addOption("--no-download")
             request.addOption("--playlist-end", limit.toString())
             request.addOption("--no-warnings")
